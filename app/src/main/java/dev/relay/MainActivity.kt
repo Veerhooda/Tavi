@@ -18,6 +18,8 @@ class MainActivity:Activity(){
     private val gray=taviGray
     private val saved by lazy{getSharedPreferences("saved",0)}
     private val rules by lazy{getSharedPreferences("rules",0)}
+    private val conversations by lazy{ConversationStore(this)}
+    private var conversationId:String?=null
     private lateinit var draft:EditText
     private lateinit var feed:LinearLayout
     private var last=""
@@ -42,7 +44,7 @@ class MainActivity:Activity(){
                     contentDescription="Speak to Tavi";isFocusable=true;setOnClickListener{launch("voice")}
                 }
                 addView(center,LinearLayout.LayoutParams(0,-2,1f))
-                chip("＋","New conversation"){last="";draft.setText("");welcome()}
+                chip("＋","New conversation"){conversationId=null;last="";draft.setText("");welcome()}
             }
             feed=col()
             addView(ScrollView(context).apply{isVerticalScrollBarEnabled=false;addView(feed)},LinearLayout.LayoutParams(-1,0,1f))
@@ -148,7 +150,7 @@ class MainActivity:Activity(){
         launch(if(query.isBlank())"voice" else "ask")
     }
     private fun menu(){
-        val items=arrayOf("Insights","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks")
+        val items=arrayOf("Insights","Conversation history","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks")
         val dialog=Dialog(this)
         val body=col().apply{p(20,22);background=bg(Color.WHITE,30)}
         body.label("Tavi",25,ink).typeface=Typeface.DEFAULT_BOLD
@@ -157,11 +159,12 @@ class MainActivity:Activity(){
                 p(12,15);minWidth=dp(270)
                 setOnClickListener{dialog.dismiss();when(i){
             0->insights()
-            1->connectors()
-            2->library()
-            3->launch("visit")
-            4->launch("chat","haan ₹15,700 final hai, revised copy 18 Dec tak bhej dunga")
-            6->startActivity(Intent(this@MainActivity,SandboxActivity::class.java))
+            1->history()
+            2->connectors()
+            3->library()
+            4->launch("visit")
+            5->launch("chat","haan ₹15,700 final hai, revised copy 18 Dec tak bhej dunga")
+            7->startActivity(Intent(this@MainActivity,SandboxActivity::class.java))
             else->AlertDialog.Builder(this@MainActivity).setMessage("Remove saved styles and routines?").setPositiveButton("Remove"){_,_->rules.edit().clear().apply()}.setNegativeButton("Cancel",null).show()
                 }}
             }
@@ -171,6 +174,34 @@ class MainActivity:Activity(){
         dialog.show()
     }
     private fun insights()=brief(LabStore(this).read(),{library()},{launch("routines")})
+    private fun history(){
+        val entries=conversations.all()
+        if(entries.isEmpty()){msg("No conversations saved yet");return}
+        val labels=entries.map{conversation->
+            val count=conversation.messages.count{it.role=="user"}
+            val date=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT)
+                .format(java.util.Date(conversation.updatedAt))
+            "${conversation.title}  ·  $count turns  ·  $date"
+        }
+        AlertDialog.Builder(this).setTitle("Conversation history")
+            .setItems(labels.toTypedArray()){_,index->openConversation(entries[index])}
+            .setPositiveButton("Clear all"){_,_->
+                AlertDialog.Builder(this).setMessage("Delete all conversations stored on this device?")
+                    .setNegativeButton("Cancel",null)
+                    .setPositiveButton("Delete"){_,_->conversations.clear();conversationId=null;last="";welcome()}
+                    .show()
+            }.setNegativeButton("Close",null).show()
+    }
+    private fun openConversation(conversation:ConversationStore.Conversation){
+        conversationId=conversation.id
+        feed.removeAllViews()
+        conversation.messages.forEach{feed.bubble(it.text,it.role=="user")}
+        last=conversation.messages.takeLast(12).joinToString("\n"){message->
+            (if(message.role=="user")"User: " else "Tavi: ")+message.text
+        }.takeLast(6000)
+        draft.setText("")
+        feed.post{(feed.parent as ScrollView).fullScroll(View.FOCUS_DOWN)}
+    }
     private fun library(){
         val entries=saved.all.toSortedMap().entries.reversed()
         if(entries.isEmpty()){msg("Choose More → Save on device on a draft");return}
@@ -200,8 +231,17 @@ class MainActivity:Activity(){
         if(result==RESULT_OK&&code==31)data?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.let{
             if(last.isEmpty())feed.removeAllViews()
             val q=data.getStringExtra("question").orEmpty()
+            val answer=it.toString()
             if(q.isNotBlank())feed.bubble(q,true)
-            feed.bubble(it.toString());last=q+"\n"+it;draft.setText("")
+            feed.bubble(answer)
+            if(q.isNotBlank()&&answer.isNotBlank()){
+                val id=conversationId?:conversations.create().also{conversationId=it}
+                conversations.appendTurn(id,q,answer)
+                last=conversations.get(id)?.messages?.takeLast(12)?.joinToString("\n"){message->
+                    (if(message.role=="user")"User: " else "Tavi: ")+message.text
+                }?.takeLast(6000).orEmpty()
+            }else last=answer
+            draft.setText("")
             feed.post{(feed.parent as ScrollView).fullScroll(View.FOCUS_DOWN)}
         }
     }
