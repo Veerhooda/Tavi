@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feat/tavi-next-phase
+      - feat/ui-accessibility-pass
   pull_request:
     branches:
       - feat/tavi-next-phase
+      - feat/ui-accessibility-pass
   workflow_dispatch:
 
 permissions:
