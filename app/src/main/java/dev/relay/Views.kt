@@ -36,7 +36,25 @@ fun View.p(x:Int,y:Int=x)=setPadding(context.dp(x),context.dp(y),context.dp(x),c
 fun LinearLayout.row()=LinearLayout(context).also{it.gravity=Gravity.CENTER_VERTICAL;addView(it,-1,-2)}
 fun LinearLayout.label(s:String,size:Int=15,c:Int=Color.WHITE)=TextView(context).also{
     it.text=s;it.setTextColor(c);it.textSize=size.toFloat();it.p(6,6);it.setLineSpacing(0f,1.08f)
+    it.importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_YES
     addView(it)
+}
+fun TextView.asHeading():TextView=apply{
+    typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)
+    if(android.os.Build.VERSION.SDK_INT>=28)isAccessibilityHeading=true
+}
+fun View.asAccessibleButton(description:String):View=apply{
+    contentDescription=description
+    isFocusable=true
+    isClickable=true
+    importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_YES
+    accessibilityDelegate=object:View.AccessibilityDelegate(){
+        override fun onInitializeAccessibilityNodeInfo(host:View,info:android.view.accessibility.AccessibilityNodeInfo){
+            super.onInitializeAccessibilityNodeInfo(host,info)
+            info.className=android.widget.Button::class.java.name
+            info.isClickable=true
+        }
+    }
 }
 fun LinearLayout.field(h:String,s:String="")=EditText(context).also{
     it.hint=h;it.setText(s);it.textSize=16f;it.background=context.bg(0xff26272d.toInt(),16)
@@ -47,7 +65,9 @@ fun LinearLayout.field(h:String,s:String="")=EditText(context).also{
 fun LinearLayout.action(s:String,primary:Boolean=false,fn:()->Unit)=TextView(context).also{
     it.text=s;it.textSize=16f;it.typeface=Typeface.create("sans-serif-medium",0);it.setTextColor(Color.WHITE)
     it.gravity=Gravity.CENTER;it.background=context.bg(if(primary)taviBlue else 0xff292e3b.toInt(),28)
-    it.p(9,9);it.minHeight=context.dp(48);it.setOnClickListener{fn()};it.isFocusable=true
+    it.p(9,9);it.minHeight=context.dp(48);it.minWidth=context.dp(48)
+    it.asAccessibleButton(s)
+    it.setOnClickListener{fn()}
     addView(it,LinearLayout.LayoutParams(if(orientation==0)0 else -1,-2,if(orientation==0)1f else 0f).apply{
         val d=context.dp(3);setMargins(d,d,d,d)
     })
