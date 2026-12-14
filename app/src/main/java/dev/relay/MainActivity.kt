@@ -183,20 +183,41 @@ class MainActivity:Activity(){
     private fun history(){
         val entries=conversations.all()
         if(entries.isEmpty()){msg("No conversations saved yet");return}
+        showHistoryResults(entries)
+    }
+    private fun showHistoryResults(all:List<ConversationStore.Conversation>, query:String=""){
+        val entries=ConversationSearch.filter(all,query)
         val labels=entries.map{conversation->
             val count=conversation.messages.count{it.role=="user"}
             val date=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT)
                 .format(java.util.Date(conversation.updatedAt))
-            "${conversation.title}  ·  $count turns  ·  $date"
+            "${conversation.title}  ·  ${count} turns  ·  ${date}"
+        }.toTypedArray()
+        val builder=AlertDialog.Builder(this).setTitle(if(query.isBlank())"Conversation history" else "Search results")
+        if(entries.isEmpty()){
+            builder.setMessage("No conversations match “$query”.")
+        }else{
+            builder.setItems(labels){_,index->openConversation(entries[index])}
         }
-        AlertDialog.Builder(this).setTitle("Conversation history")
-            .setItems(labels.toTypedArray()){_,index->openConversation(entries[index])}
-            .setPositiveButton("Clear all"){_,_->
-                AlertDialog.Builder(this).setMessage("Delete all conversations stored on this device?")
-                    .setNegativeButton("Cancel",null)
-                    .setPositiveButton("Delete"){_,_->conversations.clear();conversationId=null;last="";welcome()}
-                    .show()
-            }.setNegativeButton("Close",null).show()
+        builder.setNeutralButton("Search"){_,_->promptHistorySearch(all)}
+        builder.setPositiveButton("Clear all"){_,_->
+            AlertDialog.Builder(this).setMessage("Delete all conversations stored on this device?")
+                .setNegativeButton("Cancel",null)
+                .setPositiveButton("Delete"){_,_->conversations.clear();conversationId=null;last="";welcome()}
+                .show()
+        }.setNegativeButton("Close",null).show()
+    }
+    private fun promptHistorySearch(all:List<ConversationStore.Conversation>){
+        val field=EditText(this).apply{
+            hint="Search titles and message text"
+            setSingleLine(true)
+            setPadding(dp(16),dp(12),dp(16),dp(12))
+        }
+        AlertDialog.Builder(this).setTitle("Search conversations")
+            .setView(field)
+            .setNegativeButton("Cancel",null)
+            .setPositiveButton("Search"){_,_->showHistoryResults(all,field.text.toString())}
+            .show()
     }
     private fun openConversation(conversation:ConversationStore.Conversation){
         conversationId=conversation.id
