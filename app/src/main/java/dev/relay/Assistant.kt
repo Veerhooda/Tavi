@@ -58,7 +58,7 @@ class Assistant:Activity(){
         root.setOnClickListener{finish()}
         scroll=ScrollView(this).apply{isFillViewport=false;isClickable=true}
         val stack=col().apply{gravity=Gravity.CENTER_HORIZONTAL;p(10)}
-        orb=Orb(this).apply{contentDescription="Tap Tavi to start or stop voice input";asAccessibleButton(contentDescription);setOnClickListener{record(voiceTarget?:source)}}
+        orb=Orb(this).apply{contentDescription="Tap Tavi to start or stop voice input";asAccessibleButton("Tap Tavi to start or stop voice input");setOnClickListener{record(voiceTarget?:source)}}
         stack.addView(orb,dp(78),dp(78))
         sheet=col().apply{background=bg(panel,28);p(12);isClickable=true}
         val rim=col().apply{
