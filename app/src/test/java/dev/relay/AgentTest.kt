@@ -8,7 +8,7 @@ class AgentTest{
     @Test fun followUpPromptIncludesRecentConversationContext(){
         val history="User: Draft a message for the meeting.\\nTavi: The meeting is confirmed for 4 PM."
         val agent=Agent({prompt,_->
-            assertTrue(prompt.contains("Recent conversation history"))
+            assertTrue(prompt.contains("conversation_context"))
             assertTrue(prompt.contains("meeting is confirmed for 4 PM"))
             assertTrue(prompt.contains("most recent relevant assistant answer"))
             """{"tool":"clarify","text":"Do you want the message shorter?"}"""
