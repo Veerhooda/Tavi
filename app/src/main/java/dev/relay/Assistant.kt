@@ -58,7 +58,7 @@ class Assistant:Activity(){
         root.setOnClickListener{finish()}
         scroll=ScrollView(this).apply{isFillViewport=false;isClickable=true}
         val stack=col().apply{gravity=Gravity.CENTER_HORIZONTAL;p(10)}
-        orb=Orb(this).apply{setOnClickListener{record(voiceTarget?:source)}}
+        orb=Orb(this).apply{contentDescription="Tap Tavi to start or stop voice input";asAccessibleButton("Tap Tavi to start or stop voice input");setOnClickListener{record(voiceTarget?:source)}}
         stack.addView(orb,dp(78),dp(78))
         sheet=col().apply{background=bg(panel,28);p(12);isClickable=true}
         val rim=col().apply{
@@ -107,9 +107,9 @@ class Assistant:Activity(){
         sheet.removeAllViews()
         with(sheet){
             val bar=row()
-            bar.label(title,21).apply{typeface=android.graphics.Typeface.DEFAULT_BOLD}.layoutParams=LinearLayout.LayoutParams(0,-2,3f)
+            bar.label(title,21).apply{typeface=android.graphics.Typeface.DEFAULT_BOLD;asHeading()}.layoutParams=LinearLayout.LayoutParams(0,-2,3f)
             bar.action("Close"){finish()}
-            status=label("Tap Tavi to speak",13,mint)
+            status=label("Tap Tavi to speak",13,mint).apply{accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE}
             preview=ImageView(context).also{it.scaleType=ImageView.ScaleType.FIT_CENTER;it.visibility=View.GONE;addView(it,-1,dp(145))}
         }
     }
@@ -256,6 +256,7 @@ class Assistant:Activity(){
                     val elapsed=SystemClock.elapsedRealtime()-started
                     activityEvents.add("Finished · "+elapsed+" ms")
                     status.text="On device   ·   View activity"
+                    status.asAccessibleButton("On-device task finished. View agent activity details")
                     status.setOnClickListener{
                         val details=(activityEvents.toList()+listOf("Agent trace: "+proposal.trace.joinToString(" → "),"Elapsed: "+elapsed+" ms")).joinToString("\n")
                         AlertDialog.Builder(this).setTitle("Agent activity").setMessage(details)
@@ -282,6 +283,7 @@ class Assistant:Activity(){
                 },{error->
                     activityEvents.add("Failed · "+(error.message?.take(160)?:"Generation failed"))
                     status.text=error.message?.take(160)?:"Generation failed"
+                    status.asAccessibleButton("Task failed. View agent activity details")
                     status.setOnClickListener{
                         AlertDialog.Builder(this).setTitle("Agent activity")
                             .setMessage(activityEvents.joinToString("\n"))
@@ -448,7 +450,7 @@ class Assistant:Activity(){
                     Tool.answer->if(calculated)"Calculator" else if(paired)"Calendar and email" else "Answer"
                     else->"Review draft"
                 }
-                label(title,22)
+                label(title,22).asHeading()
                 if(instruction.text.isNotBlank())label(instruction.text.toString(),15,ink).apply{
                     p(12);background=bg(mint);layoutParams=LinearLayout.LayoutParams(-2,-2).apply{gravity=Gravity.END}
                 }

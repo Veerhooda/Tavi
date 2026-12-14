@@ -109,7 +109,7 @@ class MainActivity:Activity(){
             v.setImageBitmap(a)
         }
         if(desc=="Menu" || desc=="New conversation")v.lift()
-        v.background=bg(Color.WHITE,32);v.contentDescription=desc;v.isFocusable=true
+        v.background=bg(Color.WHITE,32);v.asAccessibleButton(desc)
         v.setOnClickListener{fn()};v.p(5)
         addView(v,dp(48),dp(48));return v
     }
@@ -124,14 +124,14 @@ class MainActivity:Activity(){
         removeAllViews()
         addView(Space(context),1,dp(35))
         label("What can I help with?",27,ink).apply{
-            typeface=Typeface.create("sans-serif-medium",0);gravity=Gravity.CENTER;appear()
+            asHeading();gravity=Gravity.CENTER;appear()
         }
         label("Start with a photo, a message or your voice.",16,gray).apply{gravity=Gravity.CENTER;p(10,8)}
         val card=col().apply{p(10,6);background=bg(Color.WHITE,26);lift();appear(60)}
         fun option(icon:Int,title:String,fn:()->Unit){
             if(card.childCount>0)card.addView(View(this@MainActivity).apply{setBackgroundColor(soft)},LinearLayout.LayoutParams(-1,dp(1)).apply{marginStart=dp(58)})
             card.row().apply{
-                p(6,10);isFocusable=true;setOnClickListener{fn()}
+                p(6,10);asAccessibleButton(title);setOnClickListener{fn()}
                 addView(ImageView(context).apply{setImageResource(icon);background=bg(taviIce,14);p(9)},dp(40),dp(40))
                 label(title,17,ink).apply{p(14,8);layoutParams=LinearLayout.LayoutParams(0,-2,1f)}
                 label("›",24,gray).importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -155,10 +155,10 @@ class MainActivity:Activity(){
         val items=arrayOf("Insights","Conversation history","Task plans","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks","Privacy centre")
         val dialog=Dialog(this)
         val body=col().apply{p(20,22);background=bg(Color.WHITE,30)}
-        body.label("Tavi",25,ink).typeface=Typeface.DEFAULT_BOLD
+        body.label("Tavi",25,ink).apply{typeface=Typeface.DEFAULT_BOLD;asHeading()}
         items.forEachIndexed{i,name->
             body.label(name,17,if(i==7)gray else ink).apply{
-                p(12,15);minWidth=dp(270)
+                p(12,15);minWidth=dp(270);minHeight=dp(48);asAccessibleButton(name)
                 setOnClickListener{dialog.dismiss();when(i){
             0->insights()
             1->history()

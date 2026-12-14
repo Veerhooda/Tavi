@@ -36,6 +36,7 @@ class SandboxActivity:Activity(){
     private fun LinearLayout.key(s:String,main:Boolean=false,fn:()->Unit):TextView{
         val token=generation
         return action(s,main){if(generation==token)fn()}.apply{
+            asAccessibleButton(s)
             background=bg(if(main)blue else fog,26)
             typeface=Typeface.create("sans-serif-medium",0)
             setTextColor(if(main)Color.WHITE else ink);textSize=16f
@@ -114,6 +115,7 @@ class SandboxActivity:Activity(){
             gravity=Gravity.CENTER
             addView(Orb(context),dp(62),dp(62))
             line("Tavi",16,ink,true).apply{gravity=Gravity.CENTER;p(1)}
+            asAccessibleButton("Open sample-task activity")
             setOnClickListener{activity()}
         }
         bar.addView(center,LinearLayout.LayoutParams(0,-2,1.25f))
