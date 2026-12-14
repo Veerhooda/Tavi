@@ -59,7 +59,7 @@ Reference: https://instinct.com/
 
 ## Proposed feature backlog
 
-Status key: **P0** foundation / **P1** high value / **P2** later. All items are proposed unless marked Current.
+Status key: **Done** = implemented in the first feature batch (runtime validation on a device is still pending); **P0** = next foundation work; **P1** = high value; **P2** = optional later.
 
 ### P0 — Make the existing assistant feel complete
 
@@ -125,6 +125,32 @@ Status key: **P0** foundation / **P1** high value / **P2** later. All items are 
 ## Definition of done
 
 A feature is done only when it works on the target ARM64 Android device/emulator, has tests for its core behavior and failure paths, matches the existing UI, preserves offline/privacy guarantees, and has concise documentation. A checkbox is not complete merely because the screen has been added.
+
+
+## Next implementation sequence — Phase 2
+
+The first five P0 items above have been implemented on `feat/assistant-capability-roadmap`. They compiled into a debug APK; device-level runtime validation remains outstanding. Continue from `feat/tavi-next-phase`.
+
+Build one feature per short-lived branch and PR, in this order:
+
+1. **Permission and privacy centre** — inspect existing storage first; show what stays on-device and provide clear export/delete controls. Do not expose secrets or add network access.
+2. **UI consistency and accessibility pass** — audit existing screens, standardize components and states, and add content descriptions/large-text support without redesigning Tavi.
+3. **Local reminders** — natural-language reminder creation, notification permission, schedule/edit/snooze/delete, and tests for denied permission/reboot.
+4. **Goals and task lists** — local goals, milestones, checklists and progress.
+5. **File understanding** — import PDF/text, answer with page/source references, handle malformed/large files safely.
+6. **Exportable deliverables** — share Markdown/text via Android Sharesheet; PDF only after storage/rendering tests.
+7. **Voice conversation improvements** — push-to-talk states, cancel/interruption, transcript editing before execution.
+8. **More local routines** — editable templates for study, meeting follow-up, expense note, travel checklist and customer update.
+9. **Daily briefing** — user-triggered summary of local reminders, goals and notes; no fabricated live news in offline mode.
+
+### Team split
+
+- **Vinit:** PPT, feature flow/screenshots, demo narrative and documentation review.
+- **Developer 1:** take one feature branch at a time, primarily Kotlin implementation and tests.
+- **Developer 2:** take a separate feature with low file overlap, review/test the first developer's PR, and handle integration fixes.
+- Both developers must claim a feature before coding and avoid simultaneous edits to `Assistant.kt` or other shared files.
+- Each feature branch starts from the latest `feat/tavi-next-phase`; open a PR back to that integration branch. Merge only after review, unit tests, and a build. Keep `main` untouched until the phase is validated and explicitly approved.
+- After each merge, update this roadmap and move to the next feature. Do not start two features that edit the same core screen at once.
 
 ## Research references
 
