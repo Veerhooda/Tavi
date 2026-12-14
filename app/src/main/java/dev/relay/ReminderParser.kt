@@ -11,7 +11,7 @@ internal object ReminderParser {
     private val datedTime = Regex("""\b(today|tomorrow)\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b""", RegexOption.IGNORE_CASE)
     private val timeOnly = Regex("""\b(?:at\s+)?(\d{1,2})(?::(\d{2}))\s*(am|pm)\b|\b(?:at\s+)(\d{1,2})(?::(\d{2}))?\b""", RegexOption.IGNORE_CASE)
 
-    fun parse(input: String, now: LocalDateTime = LocalDateTime.now()): Parsed? {
+    fun parse(input: String, now: LocalDateTime = LocalDateTime.now(), fallbackTitle: String = ""): Parsed? {
         val raw = input.trim()
         if (raw.isEmpty()) return null
         var due: LocalDateTime? = null
@@ -52,9 +52,10 @@ internal object ReminderParser {
             .replace(Regex("""\s+"""), " ")
             .trim(' ', ',', '.', '-', ':')
         val finalDue = due ?: return null
-        if (title.isBlank() || !finalDue.isAfter(now.plusSeconds(5))) return null
+        val resolvedTitle = title.ifBlank { fallbackTitle.trim() }
+        if (resolvedTitle.isBlank() || !finalDue.isAfter(now.plusSeconds(5))) return null
         val millis = finalDue.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        return Parsed(title, millis)
+        return Parsed(resolvedTitle, millis)
     }
 
     private fun parseHour(value: String, meridiem: String): Int? {
