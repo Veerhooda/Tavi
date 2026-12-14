@@ -18,7 +18,7 @@ enum class Tool(val description:String) {
     email("Preview an email body without subject or placeholders."),
     calendar("Preview a calendar entry with supplied event details."),
     visit("Extract work status as two lines DONE: ... and PENDING: ... . Use unknown when unclear."),
-    plan("Create a task plan as JSON with title and 3-8 short actionable steps. Text must be exactly {\\"title\\":\\"...\\",\\"steps\\":[\\"...\\"]}. Do not claim any step is complete.")
+    plan("""Create a task plan as JSON with title and 3-8 short actionable steps. Text must be exactly {"title":"...","steps":["..."]}. Do not claim any step is complete.""")
 }
 data class Request(
     val instruction:String,
