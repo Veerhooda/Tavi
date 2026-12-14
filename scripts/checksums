@@ -2,4 +2,5 @@
 1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b  models/whisper-small.bin
 fc070bab744397dba8bff7caf1b14346ff6305418da6a456ac5b74e293e4ed7b  vendor/llama.cpp-v1.1.1.tar.gz
 7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445  vendor/whisper.cpp-v1.9.6.tar.gz
+a48d373e7c5d721a0aecbf5ddaf0bdf245bc8064e6b84086f13db0e102b553a6  vendor/kleidiai-v1.32.0-src.tar.gz
 2e04c53bfeac0ac2a30c057c7e2a777594ce39baaac35a92f74fb1e8c4fc4e0b  app/src/main/assets/detect.tflite

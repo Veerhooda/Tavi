@@ -35,7 +35,42 @@ class AgentTest{
         assertNotNull(Workflows.semantics("Kal bataunga","Please tell me tomorrow"))
         assertNotNull(Workflows.semantics("It is not ready","It is ready"))
         assertNull(Workflows.semantics("I will call","I'll call"))
+        assertNull(Workflows.semantics("I will not attend","I won't attend"))
+        assertNull(Workflows.semantics("Room no 4 is free","Room #4 is available"))
+        assertNull(Workflows.semantics("No problem, see you at 5","Sure, see you at 5"))
         assertFalse(Workflows.check("₹75","₹ ₹75"))
+    }
+    @Test fun flexibleFactsAndHinglishTranslations(){
+        assertTrue(Workflows.check("Meet Monday at 4:00 pm","At 4 pm on Monday"))
+        assertTrue(Workflows.check("You may call me at 5 pm","Feel free to call me at 5:00 pm"))
+        assertTrue(Workflows.check("Pay ₹15,700 by 2 May","Pay ₹15700 by 2 May"))
+        assertFalse(Workflows.check("Pay ₹15,700 by 2 May","Pay ₹15700 by 2 June"))
+        assertTrue(Workflows.check("Kal ₹500 bhej dunga","I will send ₹500 tomorrow", crossLanguage = true))
+        assertFalse(Workflows.lostTerms("Please send the invoice","Kripya bill bhej dein", crossLanguage = true))
+    }
+    @Test fun visitToolsAndVerifyResilience(){
+        val calls = listOf(
+            """{"tool":"rewrite","text":"Pay ₹50"}""",
+            "{\"tool\":\"verify\",\"text\":\"incomplete",
+            """{"tool":"rewrite","text":"Pay ₹50"}""",
+            """{"tool":"verify","text":"OK"}"""
+        ).iterator()
+        var capturedVerifyGrammar = ""
+        val a = Agent({ _, g ->
+            if (g.contains("verify")) capturedVerifyGrammar = g
+            calls.next()
+        })
+        val out = a.run(Request("Shorten", "Pay ₹50", Tool.rewrite))
+        assertEquals("Pay ₹50", out.text)
+        assertTrue(capturedVerifyGrammar.contains("char ::="))
+        assertTrue(out.trace.contains("Rejected verify"))
+
+        val visitAgent = Agent({ _, g ->
+            assertFalse(g.contains("calculate"))
+            assertFalse(g.contains("clock"))
+            """{"tool":"visit","text":"DONE: filter\nPENDING: cooling"}"""
+        })
+        assertEquals(Tool.visit, visitAgent.run(Request("Split", "Filter done, cooling pending", Tool.visit)).tool)
     }
     @Test fun verifierCanRejectAPlausibleDraft(){
         val calls=listOf(

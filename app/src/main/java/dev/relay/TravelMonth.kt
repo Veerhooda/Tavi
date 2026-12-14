@@ -45,7 +45,10 @@ internal class TravelMonth(c:Context,private val saved:LocalDateTime,private val
     private fun step(delta:Long){
         month=month.plusMonths(delta)
         render()
-        announceForAccessibility(month.format(monthFormat))
+        if(android.os.Build.VERSION.SDK_INT<36){
+            @Suppress("DEPRECATION")
+            announceForAccessibility(month.format(monthFormat))
+        }
     }
     private fun render(){
         removeAllViews()

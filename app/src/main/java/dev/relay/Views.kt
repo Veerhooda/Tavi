@@ -67,6 +67,11 @@ class Orb(c:Context):View(c){
     private val pen=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val bounds=RectF()
     private val faces=listOf(R.drawable.tavi0,R.drawable.tavi1,R.drawable.tavi2,R.drawable.tavi3,R.drawable.tavi4).map{BitmapFactory.decodeResource(resources,it,BitmapFactory.Options().apply{inScaled=false;inSampleSize=2})}
+    private var frameScheduled=false
+    private val frameTick=android.view.Choreographer.FrameCallback{
+        frameScheduled=false
+        if(isAttachedToWindow && isShown && android.animation.ValueAnimator.areAnimatorsEnabled())invalidate()
+    }
     var energy=0f
     init{contentDescription="Tavi assistant";isFocusable=true}
     override fun onDraw(c:Canvas){
@@ -88,6 +93,16 @@ class Orb(c:Context):View(c){
         c.rotate(3f*sin(t*1.65f),x,y)
         c.drawBitmap(faces[pose],null,bounds,pen)
         c.restore()
-        if(motion&&isShown)postInvalidateDelayed(if(energy>0)32 else 65)
+        if(motion&&isShown&&isAttachedToWindow&&!frameScheduled){
+            frameScheduled=true
+            android.view.Choreographer.getInstance().postFrameCallback(frameTick)
+        }
+    }
+    override fun onDetachedFromWindow(){
+        if(frameScheduled){
+            android.view.Choreographer.getInstance().removeFrameCallback(frameTick)
+            frameScheduled=false
+        }
+        super.onDetachedFromWindow()
     }
 }

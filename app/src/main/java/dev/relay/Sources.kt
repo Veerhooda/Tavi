@@ -13,7 +13,7 @@ private data class Record(val title:String,val value:String,val origin:String,va
 private fun Activity.present(content:LinearLayout,dark:Boolean):Dialog{
     val d=Dialog(this,if(dark)android.R.style.Theme_Material_NoActionBar else android.R.style.Theme_Material_Light_NoActionBar)
     val c=if(dark)0xff08090c.toInt() else 0xfff4f5f8.toInt()
-    d.setContentView(ScrollView(this).apply{setBackgroundColor(c);addView(content)})
+    d.setContentView(ScrollView(this).apply{setBackgroundColor(c);insets();addView(content)})
     d.show()
     return d
 }
@@ -86,7 +86,9 @@ fun Activity.brief(state:JSONObject, drafts:(()->Unit)?=null, routines:(()->Unit
             action("Routines · "+getSharedPreferences("rules",0).getStringSet("routines",emptySet()).orEmpty().size){sheet.dismiss();routines()}
         }
         for((model,file) in listOf("Nanbeige 4.3 · 3B" to "nanbeige.gguf","Whisper Small" to "whisper-small.bin"))
-            label(model+if(Models.file(context,file).exists())"   ·   Installed" else "   ·   Missing",15,muted)
+            label(model+if(Models.find(context,file)!=null)"   ·   Installed" else "   ·   Missing (check /sdcard/Download/Tavi/)",15,muted)
+        label("Engine · "+Hardware.telemetrySummary(context),14,mint)
+        label("Hardware · "+Hardware.capabilitySummary(context),14,muted)
         for(k in listOf("chat","email"))label(k.replaceFirstChar{it.uppercase()}+" style   ·   "+getSharedPreferences("rules",0).getString(k,"Professional"),15,muted)
     }
 }

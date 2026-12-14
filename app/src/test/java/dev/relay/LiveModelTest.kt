@@ -9,7 +9,7 @@ class LiveModelTest {
     @Test fun localSpeech(){
         val lib=System.getenv("RELAY_JNI")
         assumeTrue(!lib.isNullOrBlank())
-        System.load(lib)
+        System.load(lib!!)
         val bytes=File("../vendor/whisper.cpp-v1.9.6/samples/jfk.wav").readBytes()
         val buf=java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
         buf.position(44)
@@ -20,7 +20,7 @@ class LiveModelTest {
     @Test fun localHarness(){
         val lib=System.getenv("RELAY_JNI")
         assumeTrue(!lib.isNullOrBlank())
-        System.load(lib)
+        System.load(lib!!)
         val model=File("../models/nanbeige.gguf").canonicalPath
         val agent=Agent({p,g->Models.hostTurn(model,p,g).also{println("Call: $it")}})
         val result=agent.run(Request("Calculate 37 * 83 using the calculator, then answer with the result."))

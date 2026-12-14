@@ -20,11 +20,24 @@ class SandboxActivity:Activity(){
     private lateinit var scroll:ScrollView
     private lateinit var state:JSONObject
     private var generation=0
+    private var backCallback:Any?=null
     override fun onCreate(b:Bundle?){
         super.onCreate(b)
         surface=col().apply{insets();background=sky()}
         setContentView(surface)
         draw(db.read())
+        if(Build.VERSION.SDK_INT>=33){
+            val cb=android.window.OnBackInvokedCallback{
+                if(db.page(state)!=HOME)go(HOME) else finish()
+            }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,cb)
+            backCallback=cb
+        }
+    }
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed(){
+        if(db.page(state)!=HOME)go(HOME) else super.onBackPressed()
     }
     private fun go(next:Page,extra:(JSONObject)->Unit={}){
         runCatching{db.change(state.optInt("rev"),next,extra)}.fold({draw(it)},{msg(it.message?:"Try again");draw(db.read())})
@@ -434,6 +447,14 @@ class SandboxActivity:Activity(){
     private fun clearWeb(){
         web?.let{(it.parent as? ViewGroup)?.removeView(it);it.stopLoading();it.destroy()};web=null
     }
-    override fun onDestroy(){generation++;clearWeb();super.onDestroy()}
+    override fun onDestroy(){
+        if(Build.VERSION.SDK_INT>=33){
+            (backCallback as? android.window.OnBackInvokedCallback)?.let{
+                onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it)
+            }
+            backCallback=null
+        }
+        generation++;clearWeb();super.onDestroy()
+    }
     private fun source(){val m=School.mail[state.getInt("focus")];AlertDialog.Builder(this).setTitle(m.title).setMessage(m.body).setPositiveButton("Close",null).show()}
 }

@@ -31,6 +31,8 @@ class WorkflowTest{
         val next=Workflows.visit("#519 AC-6042","drain","noise",true,true)
         assertTrue(next.indexOf("Pending")<next.indexOf("Completed"))
         assertTrue(next.contains("6042")&&!next.contains("2187"))
+        val noJob=Workflows.visit("AC-6042","drain","noise",true,false)
+        assertTrue(noJob.startsWith("Visit · AC-6042\n"))
     }
 }
 @RunWith(RobolectricTestRunner::class)
@@ -106,5 +108,59 @@ class RelayTest{
         fields[3].setText("filter cleaning");fields[4].setText("cooling")
         a.tap("Office email");assertTrue(a.views().any{it.text.contains("Visit #482")})
         fields[1].setText("AC-2178");assertFalse(a.views().any{it.text=="Gmail"})
+    }
+    @Test fun practiceClearsPreviousAndMoreHasCameraScan(){
+        val a=launch()
+        a.tap("More")
+        val d=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog() as android.app.AlertDialog
+        val labels=(0 until d.listView.count).map{d.listView.getItemAtPosition(it).toString()}
+        assertTrue(labels.contains("Scan with camera"))
+        assertTrue(labels.contains("Choose another image"))
+        d.dismiss()
+
+        val home=Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        home.window.decorView.tree().first{it.contentDescription=="Menu"}.performClick()
+        val menuDialog=org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        menuDialog.window!!.decorView.tree().filterIsInstance<TextView>().first{it.text=="Practice conversation"}.performClick()
+        val launched=Shadows.shadowOf(home).nextStartedActivity
+        assertEquals("",launched.getStringExtra("previous"))
+    }
+    @Test fun sandboxBackReturnsHome(){
+        val s=Robolectric.buildActivity(SandboxActivity::class.java,Intent().putExtra("isTest",true)).setup().get()
+        s.tap("Review training")
+        assertTrue(s.views().any{it.text=="Adjust local plan"})
+        @Suppress("DEPRECATION")
+        s.onBackPressed()
+        assertFalse(s.isFinishing)
+        assertTrue(s.views().any{it.text=="Review training"})
+    }
+    @Test fun nfcPayloadAndTelemetry(){
+        val text="Job #482 AC-2187"
+        val rec=android.nfc.NdefRecord.createTextRecord("en",text)
+        val msg=android.nfc.NdefMessage(arrayOf(rec))
+        val i=Intent(android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED).putExtra(android.nfc.NfcAdapter.EXTRA_NDEF_MESSAGES,arrayOf(msg))
+        assertEquals(text,Hardware.parseNfcIntent(i))
+        val home=Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        assertTrue(Hardware.telemetrySummary(home).contains("net"))
+    }
+    @Test fun scannerLiveTextAndOfflineModelImport(){
+        val a=launch(mode="visit")
+        Shadows.shadowOf(a).grantPermissions(android.Manifest.permission.CAMERA)
+        Shadows.shadowOf(a.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY,true)
+        a.tap("Scan label")
+        val started=Shadows.shadowOf(a).nextStartedActivityForResult
+        assertEquals(ScannerActivity::class.java.name,started.intent.component?.className)
+        val shotIntent=Intent().putExtra("live_text","Ticket #901 AC-7741")
+        Shadows.shadowOf(a).receiveResult(started.intent,Activity.RESULT_OK,shotIntent)
+        val fields=a.views().filterIsInstance<EditText>()
+        assertEquals("AC-7741",fields[1].text.toString())
+
+        val srcFile=java.io.File(a.cacheDir,"dummy.gguf").apply{writeText("gguf")}
+        val uri=android.net.Uri.fromFile(srcFile)
+        val imported=Models.importModel(a,"dummy.gguf",uri)
+        assertTrue(imported.isFile)
+        assertEquals(imported.absolutePath,Models.find(a,"dummy.gguf")?.absolutePath)
+        imported.delete()
+        srcFile.delete()
     }
 }
