@@ -150,21 +150,22 @@ class MainActivity:Activity(){
         launch(if(query.isBlank())"voice" else "ask")
     }
     private fun menu(){
-        val items=arrayOf("Insights","Conversation history","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks")
+        val items=arrayOf("Insights","Conversation history","Task plans","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks")
         val dialog=Dialog(this)
         val body=col().apply{p(20,22);background=bg(Color.WHITE,30)}
         body.label("Tavi",25,ink).typeface=Typeface.DEFAULT_BOLD
         items.forEachIndexed{i,name->
-            body.label(name,17,if(i==6)gray else ink).apply{
+            body.label(name,17,if(i==7)gray else ink).apply{
                 p(12,15);minWidth=dp(270)
                 setOnClickListener{dialog.dismiss();when(i){
             0->insights()
             1->history()
-            2->connectors()
-            3->library()
-            4->launch("visit")
-            5->launch("chat","haan ₹15,700 final hai, revised copy 18 Dec tak bhej dunga")
-            7->startActivity(Intent(this@MainActivity,SandboxActivity::class.java))
+            2->launch("plans")
+            3->connectors()
+            4->library()
+            5->launch("visit")
+            6->launch("chat","haan ₹15,700 final hai, revised copy 18 Dec tak bhej dunga")
+            8->startActivity(Intent(this@MainActivity,SandboxActivity::class.java))
             else->AlertDialog.Builder(this@MainActivity).setMessage("Remove saved styles and routines?").setPositiveButton("Remove"){_,_->rules.edit().clear().apply()}.setNegativeButton("Cancel",null).show()
                 }}
             }
