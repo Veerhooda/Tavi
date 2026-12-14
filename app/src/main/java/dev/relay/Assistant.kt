@@ -266,7 +266,7 @@ class Assistant:Activity(){
                     }else if(proposal.tool==Tool.plan && source.text.toString()==input.source){
                         showPlan(proposal.text)
                     }else if(source.text.toString()==input.source){
-                        previous=input.instruction+"\n"+proposal.text
+                        previous="User: "+input.instruction+"\nTavi: "+proposal.text
                         if(proposal.tool==Tool.clarify){
                             instruction.setText("")
                             status.text=proposal.text
@@ -432,18 +432,20 @@ class Assistant:Activity(){
             }.show()
         }.setNegativeButton("Close",null).show()
     }
-    private fun review(text:String,against:String?,customer:Boolean=false,tool:Tool=Tool.rewrite,calculated:Boolean=false){
+    internal fun review(text:String,against:String?,customer:Boolean=false,tool:Tool=Tool.rewrite,calculated:Boolean=false){
         if(text.isBlank()){msg("No text to review");return}
+        val paired=tool==Tool.answer && against==text && DraftInput.sections(text)!=null
+        val sourceAtReview=source.text.toString()
         compact(true)
         editors.removeAllViews()
-        if(!visit && !calculated && tool in listOf(Tool.email,Tool.whatsapp,Tool.rewrite,Tool.answer))saveDraftVersion(text)
+        if(!visit && !calculated && !DraftInput.previewOnly(instruction.text.toString()) && tool in listOf(Tool.email,Tool.whatsapp,Tool.rewrite,Tool.answer))saveDraftVersion(text)
         with(editors){
             if(!visit){
                 val title=when(tool){
                     Tool.email->"Gmail draft"
                     Tool.whatsapp->"WhatsApp draft"
                     Tool.calendar->"Calendar preview"
-                    Tool.answer->if(calculated)"Calculator" else "Answer"
+                    Tool.answer->if(calculated)"Calculator" else if(paired)"Calendar and email" else "Answer"
                     else->"Review draft"
                 }
                 label(title,22)
@@ -454,7 +456,14 @@ class Assistant:Activity(){
             if(visit)label(if(customer)"WhatsApp draft" else "Gmail draft",20,mint)
             result=field("Draft",text).apply{
                 maxLines=9
-                if(calculated){
+                if(paired){
+                    setLineSpacing(0f,1.12f)
+                    for(title in listOf("Calendar entry","Email")){
+                        val index=text.indexOf(title)
+                        editableText.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                            index,index+title.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                }else if(calculated){
                     textSize=26f
                     typeface=android.graphics.Typeface.create("sans-serif-medium",0)
                     background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(taviBlue,0xff123a89.toInt())).apply{cornerRadius=dp(19).toFloat()}
@@ -476,7 +485,7 @@ class Assistant:Activity(){
                 action("Version history"){showDraftVersions()}
             }
             if(!visit) action("Refine"){
-                previous=instruction.text.toString()+"\n"+result.text.toString()
+                previous="User: "+instruction.text.toString()+"\nTavi: "+result.text.toString()
                 instruction.setText("")
                 compact(false)
                 editors.removeAllViews()
@@ -490,7 +499,7 @@ class Assistant:Activity(){
                 if(against!=null&&!Workflows.check(against,value))return "Check the numbers, dates and IDs against the source"
                 if(!visit&&against!=null&&tool==Tool.rewrite&&Workflows.lostTerms(against,value))return "Check missing source terms"
                 if(!visit&&against!=null&&tool!=Tool.calendar)Workflows.semantics(against,value)?.let{return it}
-                if(!visit&&against!=null&&source.text.toString()!=against)return "Source changed. Rewrite again."
+                if(!visit&&against!=null&&source.text.toString()!=sourceAtReview)return "Source changed. Rewrite again."
                 return null
             }
             fun update(){hint.text=validate()?:if(against==null)"Check facts before using" else "Number and month checks passed • Verify meaning"}
@@ -506,6 +515,20 @@ class Assistant:Activity(){
                 AlertDialog.Builder(this@Assistant).setTitle("Calendar preview").setMessage("$info\n\n$s")
                     .setNegativeButton("Cancel",null).setPositiveButton("Open draft"){_,_->open(intent)}.show()
             }
+            fun copyText(value:String){
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Tavi",value))
+                msg("Copied")
+            }
+            if(paired)row().apply{
+                for((index,title) in listOf("Copy event","Copy email").withIndex()){
+                    action(title){
+                        useDraft{edited->
+                            val parts=DraftInput.sections(edited)
+                            if(parts==null)msg("Keep both headings to copy separately") else copyText(parts[index])
+                        }
+                    }
+                }
+            }
             if(internal&&!visit)action("Keep in chat",true){
                 useDraft{setResult(RESULT_OK,Intent().putExtra(Intent.EXTRA_PROCESS_TEXT,it).putExtra("question",instruction.text.toString()));finish()}
             }
@@ -516,7 +539,7 @@ class Assistant:Activity(){
                     Tool.calendar->action("Calendar",true){useDraft{calendar(it)}}
                     else->if(writable&&!internal)action("Replace",true){useDraft{setResult(RESULT_OK,Intent().putExtra(Intent.EXTRA_PROCESS_TEXT,it));finish()}}
                 }
-                action("Copy"){useDraft{getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Tavi",it));msg("Copied")}}
+                action(if(paired)"Copy both" else "Copy"){useDraft(::copyText)}
                 action("More"){
                     val choices=linkedMapOf<String,()->Unit>(
                         "Save on device" to {useDraft{value->

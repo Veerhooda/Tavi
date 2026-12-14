@@ -81,8 +81,10 @@ class MainActivity:Activity(){
             }
             draft=bar.field("Ask Tavi").apply{
                 layoutParams=LinearLayout.LayoutParams(0,-2,1f);background=null;p(4)
-                setTextColor(ink);setHintTextColor(gray);setSingleLine();imeOptions=EditorInfo.IME_ACTION_SEND
-                setOnEditorActionListener{_,_,event->
+                setTextColor(ink);setHintTextColor(gray);setSingleLine(false);setHorizontallyScrolling(false);maxLines=4
+                imeOptions=EditorInfo.IME_ACTION_SEND
+                setOnEditorActionListener{_,action,event->
+                    if(action!=EditorInfo.IME_ACTION_SEND)return@setOnEditorActionListener false
                     if(event==null || (event.action==KeyEvent.ACTION_DOWN && event.repeatCount==0))ask()
                     true
                 }

@@ -11,6 +11,8 @@ object Workflows {
     fun check(src:String,out:String)=out.isNotBlank() && facts(src)==facts(out) && serials(src)==serials(out)
     // Conservative polarity and speaker checks. Block for review rather than silently changing commitments.
     private val commitment=Regex("""(?i)\b(?:i(?:[’']ll| will)|we(?:[’']ll| will)|[a-z]+(?:unga|ungi|oonga|oongi))\b|(?:ूँगा|ूँगी)""")
+    private val plural=Regex("""(?i)\bwe(?:[’']ll| will)\b""")
+    private val dated=Regex("""(?i)\bdated\s+\d""")
     private val negative=Regex("""(?i)\b(?:not|never|cannot|no|nahi|nahin|[a-z]+n['’]t)\b|नहीं""")
     // For same-script rewrites flag total loss of lexical anchors, even if all numbers match.
     // Translations with no shared terms need clarification rather than an unchecked handoff.
@@ -20,6 +22,8 @@ object Workflows {
     fun lostTerms(src:String,out:String)=anchors(src).size>=2 && anchors(src).intersect(anchors(out)).isEmpty()
     fun semantics(src:String,out:String):String?=when{
         commitment.containsMatchIn(src)&&!commitment.containsMatchIn(out)->"Keep the speaker's first-person future commitment. The speaker will perform the action. Do not turn it into a request."
+        commitment.containsMatchIn(src)&&!plural.containsMatchIn(src)&&plural.containsMatchIn(out)->"Keep the original singular speaker."
+        commitment.containsMatchIn(src)&&months.containsMatchIn(src)&&!dated.containsMatchIn(src)&&dated.containsMatchIn(out)->"Preserve the date of the action. Do not introduce a document date."
         negative.containsMatchIn(src)&&!negative.containsMatchIn(out)->"Preserve the explicit negation."
         else->null
     }

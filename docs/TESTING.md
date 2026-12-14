@@ -26,3 +26,5 @@ bash scripts/deps.sh --build-only
 ```
 
 Open `app/build/reports/tests/testDebugUnitTest/index.html`. Live model tests skip when `RELAY_JNI` is unset. The model test script sets it for you.
+
+See the [assistant comparison](ASSISTANT_COMPARISON.md) for the five-prompt local replay and its coverage limits.

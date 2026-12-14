@@ -51,7 +51,6 @@ class LabDeviceTest {
         driver.runOnMainSync{
             assertTrue(tree(home.window.decorView).single{it.contentDescription=="Menu"}.performClick())
         }
-        driver.waitForIdleSync()
         SystemClock.sleep(500)
         val item=generateSequence(0){it+1}.take(40).mapNotNull{
             SystemClock.sleep(100)
@@ -60,7 +59,7 @@ class LabDeviceTest {
         assertTrue(item.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
         val visit=driver.waitForMonitorWithTimeout(monitor,5000) as Assistant
         driver.removeMonitor(monitor)
-        driver.waitForIdleSync()
+        node("Customer",true)
         driver.runOnMainSync{
             val views=tree(visit.window.decorView)
             val fields=views.filterIsInstance<EditText>()
@@ -96,7 +95,9 @@ class LabDeviceTest {
     }
     private fun clickNode(text:String){
         assertTrue(node(text,true).performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
-        driver.waitForIdleSync()
+        // The companion keeps drawing. Wait for the click to dispatch, then
+        // let node() poll for the next control instead of waiting for global idle.
+        driver.runOnMainSync{}
         SystemClock.sleep(350)
     }
     private fun openMenu(home:android.app.Activity){
@@ -136,8 +137,7 @@ class LabDeviceTest {
             input.setText("37 × 83")
             input.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEND)
         }
-        driver.waitForIdleSync()
-        SystemClock.sleep(500)
+        node("Keep in chat",true)
         snap("calculator")
         val root=driver.uiAutomation.rootInActiveWindow
         assertTrue(root.findAccessibilityNodeInfosByText("37 × 83 = 3071").isNotEmpty())
@@ -151,7 +151,7 @@ class LabDeviceTest {
         snap("activity")
         clickNode("Close")
         clickNode("Keep in chat")
-        driver.waitForIdleSync()
+        node("37 × 83 = 3071")
         snap("chat")
         assertTrue(driver.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText("37 × 83 = 3071").isNotEmpty())
         driver.runOnMainSync{
