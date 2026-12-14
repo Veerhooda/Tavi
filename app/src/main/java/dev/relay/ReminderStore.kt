@@ -46,7 +46,7 @@ internal object ReminderStore {
     }
 
     fun delete(context: Context, id: String) {
-        WorkManager.getInstance(context).cancelUniqueWork(workName(id))
+        cancel(context, id)
         persist(context, all(context).filterNot { it.id == id })
     }
 
@@ -56,8 +56,13 @@ internal object ReminderStore {
     }
 
     fun clear(context: Context) {
-        all(context).forEach { WorkManager.getInstance(context).cancelUniqueWork(workName(it.id)) }
+        all(context).forEach { cancel(context, it.id) }
         persist(context, emptyList())
+    }
+
+    private fun cancel(context: Context, id: String) {
+        WorkManager.getInstance(context).cancelUniqueWork(workName(id))
+        context.getSystemService(android.app.NotificationManager::class.java).cancel(id.hashCode())
     }
 
     private fun persist(context: Context, items: List<LocalReminder>) {
@@ -72,7 +77,7 @@ internal object ReminderStore {
         val delay = (reminder.dueAtMillis - System.currentTimeMillis()).coerceAtLeast(0L)
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-            .setInputData(workDataOf(ReminderWorker.KEY_ID to reminder.id, ReminderWorker.KEY_TITLE to reminder.title))
+            .setInputData(workDataOf(ReminderWorker.KEY_ID to reminder.id, ReminderWorker.KEY_DUE to reminder.dueAtMillis))
             .addTag(workName(reminder.id))
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(workName(reminder.id), androidx.work.ExistingWorkPolicy.REPLACE, request)

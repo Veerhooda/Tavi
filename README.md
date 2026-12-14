@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Meet Tavi</h1>
 <p align="center"><strong>Turn a photo, a spoken request or a few rough words into a draft you can use.</strong></p>
-<p align="center"><a href="docs/BUILD.md">Install on Android</a> · <a href="docs/UI.md">See the app</a></p>
+<p align="center"><a href="docs/BUILD.md">Install on Android</a> · <a href="docs/UI.md">See the app</a> · <a href="plan.md">Product plan</a></p>
 
 The meeting time is in a photo. The team is waiting in WhatsApp. You’re still switching between the two to check the room number.
 
@@ -21,7 +21,7 @@ Tap Tavi’s floating companion, choose the photo and ask for a short reminder. 
 
 **Check the details.** Tavi checks numbers, dates and IDs against attached text. It can flag a changed price before you copy a reply. Always review the meaning.
 
-**Work offline.** Speech, image recognition and drafting run on the device after setup. The Android app has no internet permission. Gmail, WhatsApp and Calendar handle their own connections when you open a draft.
+**Work offline.** Qwen 3.5 4B handles text and tool selection. Whisper Small transcribes speech. OCR and object detection run separately on the device. The Android app has no internet permission. Gmail, WhatsApp and Calendar handle their own connections when you open a draft.
 
 **Teach Tavi your style.** Edit a rewrite, then choose **Remember this correction**. Tavi can use that example in your next rewrite. Clear it in **Reset preferences**.
 

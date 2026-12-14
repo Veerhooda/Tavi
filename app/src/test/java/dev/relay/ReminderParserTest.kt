@@ -10,6 +10,12 @@ import java.time.ZoneId
 class ReminderParserTest {
     private val now = LocalDateTime.of(2026, 12, 14, 10, 0)
 
+    @Test fun acceptsSeparateTitleAndTimeFields() {
+        val reminder = ReminderParser.parse("tomorrow at 9 AM", now, defaultTitle = "Read notes")!!
+        assertEquals("Read notes", reminder.title)
+        assertEquals(now.plusDays(1).withHour(9).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), reminder.dueAtMillis)
+    }
+
     @Test fun parsesRelativeMinutes() {
         val result = ReminderParser.parse("Remind me to drink water in 20 minutes", now)!!
         assertEquals("drink water", result.title)

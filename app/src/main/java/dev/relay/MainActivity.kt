@@ -152,7 +152,7 @@ class MainActivity:Activity(){
         launch(if(query.isBlank())"voice" else "ask")
     }
     private fun menu(){
-        val items=arrayOf("Insights","Conversation history","Task plans","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks","Privacy centre")
+        val items=arrayOf("Insights","Conversation history","Task plans","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks","Privacy centre","Reminders")
         val dialog=Dialog(this)
         val body=col().apply{p(20,22);background=bg(Color.WHITE,30)}
         body.label("Tavi",25,ink).apply{typeface=Typeface.DEFAULT_BOLD;asHeading()}
@@ -168,13 +168,14 @@ class MainActivity:Activity(){
             5->launch("visit")
             6->launch("chat","haan ₹15,700 final hai, revised copy 18 Dec tak bhej dunga")
             8->startActivity(Intent(this@MainActivity,SandboxActivity::class.java))
+            10->startActivity(Intent(this@MainActivity,LocalRemindersActivity::class.java))
             9->startActivity(Intent(this@MainActivity,PrivacyCentreActivity::class.java))
             else->AlertDialog.Builder(this@MainActivity).setMessage("Remove saved styles and routines?").setPositiveButton("Remove"){_,_->rules.edit().clear().apply()}.setNegativeButton("Cancel",null).show()
                 }}
             }
         }
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.setContentView(body)
+        dialog.setContentView(ScrollView(this).apply { addView(body) })
         dialog.show()
     }
     private fun insights()=brief(LabStore(this).read(),{library()},{launch("routines")})
@@ -227,6 +228,13 @@ class MainActivity:Activity(){
     private fun pin(){pinRequested=false;startForegroundService(Intent(this,OrbService::class.java));feed.postDelayed({welcome()},500)}
     override fun onResume(){
         super.onResume()
+        conversationId?.let { id ->
+            if (conversations.get(id) == null) {
+                conversationId = null
+                last = ""
+                welcome()
+            }
+        }
         if(pinRequested&&Settings.canDrawOverlays(this))pin()
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?){

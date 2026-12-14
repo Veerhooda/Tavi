@@ -4,7 +4,7 @@ The integrated build starts at `d525362`. It includes the code in `main`, `feat/
 
 ## Method
 
-Use [five fictional prompts](../app/src/test/resources/assistant-prompts.txt) in three conversations. Keep context within each pair and reset before the report. Tavi uses the app's Agent with Nanbeige on the Mac CPU. Android interaction checks run separately. The two external chats received the five messages in order in their existing threads. This leaves different prior context, so use the comparisons to identify specific errors. A read receipt gives no evidence about answer quality.
+Use [five fictional prompts](../app/src/test/resources/assistant-prompts.txt) in three conversations. Keep context within each pair and reset before the report. The original comparison used Nanbeige on the Mac CPU. The replay now uses Qwen 3.5 4B. Android interaction checks run separately. The two external chats received the five messages in order in their existing threads. This leaves different prior context, so use the comparisons to identify specific errors. A read receipt gives no evidence about answer quality.
 
 For the local replay, first build the native library with the [model test setup](TESTING.md). Then run this from the repository root.
 
@@ -33,7 +33,7 @@ Dots displayed a centered companion, a growing composer, blue outgoing messages 
 - A time change can produce two editable sections with separate copy controls. The local formatter requires a single dated room heading and confirmation of the same facts in the preceding request. Other phrasing can still trigger clarification. Neither draft writes to a calendar or sends mail.
 - The short report included the correct pooled rate and both sources. It still exceeded the requested length and exposed Markdown. The checklist also included unnecessary commentary.
 
-## Feature coverage
+## Feature coverage at the original comparison commit
 
 | Capability | Evidence and scope |
 | --- | --- |

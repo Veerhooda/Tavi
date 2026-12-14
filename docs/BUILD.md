@@ -9,6 +9,8 @@ With the target running, run `scripts/install.sh` or `scripts/install.sh emulato
 
 For emulation, use an ARM64 system image with enough free storage for the models. Enable microphone input for dictation. Measure interactive speed on physical hardware.
 
+Run the installer again when upgrading from Nanbeige. Tavi reads only `qwen3.5-4b.gguf` for text inference. Allow an additional 2.56 GiB on devices with the previous weights installed. The installer verifies the new model before activating it. The previous file may still occupy storage.
+
 ## Try it
 1. Launch once to configure the floating orb. Tap **Pin floating orb**, allow display over other apps for Tavi, then return. Drag the orb to either edge. Tap to summon the assistant. Stop it from the launcher or the notification. It does not read the underlying app. Use Paste or Share to supply content.
 2. Select text in an editor or share content. Use Rewrite, Draft email or type an instruction and tap Run. Without attached material use the instruction field for your question. Only editable selections can offer Replace. Use Menu → Practice conversation and Keep in chat to review a fictional message without an account. Change the source freely. It follows the same model path as external selections.

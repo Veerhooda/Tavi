@@ -14,6 +14,7 @@ internal object PrivacyStore {
         Category("preferences", "Styles and routines", "Writing styles, routines, corrections and layout choices", "rules"),
         Category("plans", "Task plans", "Saved plans, steps and completion status", "task_plans"),
         Category("versions", "Draft versions", "Original and edited draft snapshots", "draft_versions"),
+        Category("reminders", "Reminders", "Scheduled reminders and notification times", "local_reminders"),
         Category("sample", "Sample-task progress", "Progress saved in the sample tasks area", "tavi.sandbox.v1")
     )
 
@@ -44,6 +45,7 @@ internal object PrivacyStore {
     }
 
     fun clear(context: Context, category: Category) {
+        if (category.id == "reminders") ReminderStore.clear(context)
         context.getSharedPreferences(category.preferenceName, Context.MODE_PRIVATE).edit().clear().apply()
     }
 

@@ -36,9 +36,9 @@ class LocalRemindersActivity : Activity() {
         }
         labelInto(page, "Create one-time reminders that run on this device. Example: “Remind me to review DSA in 20 minutes” or “Submit lab tomorrow at 9 AM”.", 14, taviGray)
         page.action("＋  New reminder", true) { editReminder(null) }
-        list = page.col().apply { p(0, 10) }
+        list = col().apply { p(0, 10) }
+        page.addView(list, -1, -2)
         render()
-        requestNotificationPermissionIfNeeded()
     }
 
     private fun labelInto(parent: LinearLayout, text: String, size: Int, color: Int) {
@@ -93,14 +93,14 @@ class LocalRemindersActivity : Activity() {
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val parsed = ReminderParser.parse(whenField.text.toString())
+                val parsed = ReminderParser.parse(whenField.text.toString(), defaultTitle = title.text.toString().trim())
                 val reminderTitle = title.text.toString().trim().ifBlank { parsed?.title.orEmpty() }
                 if (parsed == null || reminderTitle.isBlank()) {
                     msg("Enter a title and a valid future time, such as tomorrow at 9 AM")
                     return@setOnClickListener
                 }
                 val cleanTitle = if (title.text.isNullOrBlank()) parsed.title else reminderTitle
-                val saved = if (existing == null) {
+                if (existing == null) {
                     ReminderStore.create(this, cleanTitle, parsed.dueAtMillis)
                 } else {
                     existing.copy(title = cleanTitle, dueAtMillis = parsed.dueAtMillis).also { ReminderStore.save(this, it) }

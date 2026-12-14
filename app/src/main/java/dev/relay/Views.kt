@@ -47,7 +47,8 @@ fun View.asAccessibleButton(description:String):View=apply{
     contentDescription=description
     isFocusable=true
     isClickable=true
-    importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_YES
+    if (this is ViewGroup) isScreenReaderFocusable = true
     accessibilityDelegate=object:View.AccessibilityDelegate(){
         override fun onInitializeAccessibilityNodeInfo(host:View,info:android.view.accessibility.AccessibilityNodeInfo){
             super.onInitializeAccessibilityNodeInfo(host,info)

@@ -11,7 +11,7 @@ class AssistantComparisonTest {
         val lib=System.getenv("RELAY_JNI")
         assumeTrue(!lib.isNullOrBlank())
         System.load(requireNotNull(lib))
-        val path=File("../models/qwen3.5-4b.gguf").canonicalPath
+        val path=File("../models", Models.CHAT_FILE).canonicalPath
         val agent=Agent({prompt,grammar->Models.hostTurn(path,prompt,grammar)})
         val inputs=javaClass.getResourceAsStream("/assistant-prompts.txt")!!.bufferedReader().use{it.readLines()}
         var history=""

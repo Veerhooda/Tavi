@@ -111,6 +111,7 @@ ${available.joinToString("\n"){it.name+" — "+it.description}}"""
             if(r.forced!=Tool.verify && Workflows.semantics(r.source,"")!=null)appendLine(Workflows.semantics(r.source,""))
             append("Respond with the tool call only. For a draft, put only ready-to-use plain text in text. Omit headings and signatures.")
         }.replace("<|","‹|")
+        // Qwen 3.5 chat template with enable_thinking=false for grammar-constrained tool calls.
         return "<|im_start|>system\n$system${if(guidance.isEmpty()) "" else "\n"+guidance}<|im_end|>\n<|im_start|>user\n$data<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
     }
     // Match the entire utterance. A number in an email or compound instruction must never hijack a request.
@@ -158,12 +159,19 @@ ${available.joinToString("\n"){it.name+" — "+it.description}}"""
             if(Regex("""(?i)\b(checklist|calendar entry)\b""").containsMatchIn(r.instruction))
                 available.retainAll(setOf(Tool.answer,Tool.clarify))
         }
+        val rate = PooledRate.from(r)
+        if (rate != null) {
+            events += rate.observation
+            trace += "pooled rate"
+            progress("Checking combined counts and rate")
+            available.retainAll(setOf(Tool.answer, Tool.clarify))
+        }
         var calculation:String?=null
         var audits=0
         repeat(5){index->
             guard()
             val allowed=if(index==4)available.filterNot{it in reads} else available
-            progress("Qwen 3.5 4B · Step ${index+1}")
+            progress("${Models.CHAT_NAME} · Step ${index+1}")
             val raw=infer(prompt(r,allowed,events),grammar(allowed))
             guard()
             val call=runCatching {
@@ -202,7 +210,8 @@ ${available.joinToString("\n"){it.name+" — "+it.description}}"""
             val source=r.source.takeIf{it.isNotBlank() && tool in listOf(Tool.email,Tool.whatsapp,Tool.rewrite,Tool.calendar)}
             val proposal=Proposal(tool,arg,trace+tool.name,source)
             val expected=calculation
-            val error=if(expected!=null && tool==Tool.answer &&
+            val error=if (rate != null && tool == Tool.answer && !rate.accepts(arg)) rate.observation
+            else if(expected!=null && tool==Tool.answer &&
                 !Regex("""(?<![\d.\-])${Regex.escape(expected)}(?!\d|\.\d)""").containsMatchIn(arg.replace(",","")))
                 "Use the calculator result $expected exactly" else proposal.error(arg)
             if(error==null){

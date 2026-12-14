@@ -14,6 +14,8 @@ import java.io.File
 import java.util.concurrent.Executors
 
 object Models{
+    const val CHAT_FILE = "qwen3.5-4b.gguf"
+    const val CHAT_NAME = "Qwen 3.5 4B"
     val worker=Executors.newSingleThreadExecutor()
     fun file(c:Context,name:String)=File(c.filesDir,name)
     private external fun cancel()
@@ -27,14 +29,14 @@ object Models{
         return f.path.toByteArray()
     }
     fun complete(c:Context,prompt:String,grammar:String):String =
-        generate(path(c,"qwen3.5-4b.gguf"),prompt.toByteArray(),480,grammar.toByteArray())
+        generate(path(c,CHAT_FILE),prompt.toByteArray(),480,grammar.toByteArray())
             ?.decodeToString()?.trim()?.takeIf{it.isNotBlank()}
             ?:error("No valid generation. Shorten input or check the model.")
     internal fun hostTurn(path:String,prompt:String,grammar:String):String =
         requireNotNull(generate(path.toByteArray(),prompt.toByteArray(),480,grammar.toByteArray())).decodeToString()
     internal fun hostSpeech(path:String,pcm:FloatArray):String =
         requireNotNull(transcribe(path.toByteArray(),pcm)).decodeToString()
-    internal fun smoke(c:Context)=generate(path(c,"qwen3.5-4b.gguf"),"One, two,".toByteArray(),2,null)?.decodeToString()
+    internal fun smoke(c:Context)=generate(path(c,CHAT_FILE),"One, two,".toByteArray(),2,null)?.decodeToString()
     fun hear(c:Context,samples:FloatArray)=transcribe(path(c,"whisper-small.bin"),samples)?.decodeToString()?.trim()
         ?.takeIf{it.isNotBlank()}?:error("No speech recognized. Try again or type.")
     data class Scan(val text:String,val objects:String,val preview:Bitmap)

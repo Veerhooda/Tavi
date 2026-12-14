@@ -18,7 +18,7 @@ class PrivacyStoreTest {
 
     @Test fun categoriesCoverKnownUserPreferenceStores() {
         assertEquals(
-            setOf("conversation_history", "saved", "rules", "task_plans", "draft_versions", "tavi.sandbox.v1"),
+            setOf("conversation_history", "saved", "rules", "task_plans", "draft_versions", "local_reminders", "tavi.sandbox.v1"),
             PrivacyStore.categories.map { it.preferenceName }.toSet()
         )
     }

@@ -13,6 +13,14 @@ class DeviceTest {
         val output=Models.smoke(app)
         assertFalse(output.isNullOrBlank())
     }
+    @Test fun localAgentFollowUp(){
+        val agent = Agent({ prompt, grammar -> Models.complete(app, prompt, grammar) })
+        val reply = agent.run(Request("Which room is it in? Reply only with the room number.",
+            previous="User: When is rehearsal?\nTavi: Rehearsal is at 5 pm in room 317."))
+        assertEquals(Tool.answer, reply.tool)
+        assertTrue(reply.text, reply.text.contains("317"))
+    }
+
     @Test fun scanLabel(){
         val f=File(app.cacheDir,"shots/test.png")
         f.parentFile!!.mkdirs()

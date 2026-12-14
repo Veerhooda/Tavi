@@ -16,7 +16,11 @@ import androidx.work.WorkerParameters
 class ReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         val id = inputData.getString(KEY_ID) ?: return Result.failure()
-        val title = inputData.getString(KEY_TITLE) ?: return Result.failure()
+        val due = inputData.getLong(KEY_DUE, -1L)
+        val reminder = ReminderStore.all(applicationContext).firstOrNull {
+            it.id == id && it.dueAtMillis == due
+        } ?: return Result.success()
+        val title = reminder.title
         val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Tavi reminders", NotificationManager.IMPORTANCE_DEFAULT))
@@ -50,7 +54,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : Worker(contex
 
     companion object {
         const val KEY_ID = "reminder_id"
-        const val KEY_TITLE = "reminder_title"
+        const val KEY_DUE = "reminder_due"
         private const val CHANNEL_ID = "tavi_local_reminders"
     }
 }

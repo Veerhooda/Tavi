@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <queries>
         <intent><action android:name="android.intent.action.INSERT"/><data android:scheme="content" android:host="com.android.calendar"/></intent>
@@ -13,6 +14,7 @@
     </queries>
     <application android:theme="@style/Relay" android:allowBackup="false" android:label="Tavi" android:icon="@drawable/tavi0">
         <activity android:name=".SandboxActivity" android:exported="false"/>
+        <activity android:name=".LocalRemindersActivity" android:exported="false"/>
         <activity android:name=".PrivacyCentreActivity" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

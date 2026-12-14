@@ -19,8 +19,12 @@ internal object DraftInput {
     private val time=Regex("""(?i)\b$CLOCK\b""")
     private val event=Regex("""(?i)^([\p{L} \d'-]{2,70}?)\s+[—–-]\s+(room [\w-]+),\s+(\d{1,2} [a-z]+) at ($CLOCK)$""")
 
-    // Only render an event pair when a single dated heading is corroborated by
-    // the user's preceding message. Other formats stay with the general agent.
+    private val eventInRequest = Regex(
+        """(?i)\b(?:for|schedule|plan) (?:a |an |the )?([\p{L} \d'-]{2,70}?) in (room [\w-]+) on (\d{1,2} [a-z]+) at ($CLOCK)\b"""
+    )
+
+    // A checklist may repeat the event details in a step instead of a title.
+    // Require a single consistent event across both turns.
     fun eventDrafts(r:Request):Proposal?{
         val text=r.instruction
         if(r.forced!=null || r.source.isNotBlank() || !text.contains("calendar entry",true) ||
@@ -31,7 +35,10 @@ internal object DraftInput {
         val user=r.previous.substringBeforeLast("\nTavi: ").substringAfterLast("User: ")
         if(time.findAll(last).count()!=1 || time.findAll(user).count()!=1)return null
         val heading=last.lineSequence().first().trim('*',' ')
-        val (name,room,date,oldTime)=event.matchEntire(heading)?.destructured?:return null
+        val namedEvent = event.matchEntire(heading)
+        val details = namedEvent ?: eventInRequest.findAll(user).singleOrNull() ?: return null
+        val (name,room,date,oldTime) = details.destructured
+        if (listOf(room, date, oldTime).any { !last.contains(it, true) }) return null
         val title=name.replace(Regex("""(?i)\s+checklist$"""),"").trim()
         if(listOf(title,room,date,oldTime).any{!user.contains(it,true)})return null
         if(runCatching{java.time.MonthDay.parse(date,java.time.format.DateTimeFormatterBuilder()

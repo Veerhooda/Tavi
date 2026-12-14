@@ -44,6 +44,15 @@ class DraftInputTest {
         assertNull(DraftInput.eventDrafts(r.copy(previous=r.previous.replace("Room 41","Room 20"))))
     }
 
+    @Test fun checklistWithoutHeadingKeepsSeparateEventAndEmailControls(){
+        val request = Request("Move it to 4 pm. Draft a calendar entry and email.",
+            previous="User: Make a checklist for a workshop in Room 42 on 6 June at 3 pm.\nTavi: ☑ Set up Room 42 at 3 pm on 6 June.")
+        val result = DraftInput.eventDrafts(request)!!
+        val sections = DraftInput.sections(result.text)!!
+        assertTrue(sections.all { it.contains("4 pm") && it.contains("Room 42") })
+        assertNull(DraftInput.eventDrafts(request.copy(previous=request.previous.replace("Set up Room 42","Set up Room 41"))))
+    }
+
     @Test fun attachedTextAndUnrelatedCommandsRemainIntact(){
         assertNull(DraftInput.extract(Request("Rewrite: other","attached")))
         assertNull(DraftInput.extract(Request("Make that shorter")))

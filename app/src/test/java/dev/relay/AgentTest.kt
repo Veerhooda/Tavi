@@ -5,6 +5,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AgentTest{
+    @Test fun pooledRatesUseCountsAndRetryWrongPercentages() {
+        val request = Request("North: 40 visits, 6 clicks. South: 10 visits, 4 clicks. Give total visits and click rate.")
+        var attempts = 0
+        val result = Agent({ prompt, _ ->
+            assertTrue(prompt.contains("10/50 = 20%"))
+            val percent = if (attempts++ == 0) "27.5%" else "20%"
+            """{"tool":"answer","text":"50 visits, $percent"}"""
+        }).run(request)
+        assertEquals(2, attempts)
+        assertEquals("50 visits, 20%", result.text)
+        assertNull(PooledRate.from(request.copy(instruction=request.instruction.replace("10 visits", "10 orders"))))
+    }
+
     @Test fun followUpPromptIncludesRecentConversationContext(){
         val history="User: Draft a message for the meeting.\\nTavi: The meeting is confirmed for 4 PM."
         val agent=Agent({prompt,_->

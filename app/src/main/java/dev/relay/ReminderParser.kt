@@ -9,9 +9,9 @@ internal object ReminderParser {
 
     private val relative = Regex("""\bin\s+(\d+)\s+(minutes?|mins?|hours?|hrs?)\b""", RegexOption.IGNORE_CASE)
     private val datedTime = Regex("""\b(today|tomorrow)\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b""", RegexOption.IGNORE_CASE)
-    private val timeOnly = Regex("""\b(?:at\s+)?(\d{1,2})(?::(\d{2}))\s*(am|pm)\b|\b(?:at\s+)(\d{1,2})(?::(\d{2}))?\b""", RegexOption.IGNORE_CASE)
+    private val timeOnly = Regex("""\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b|\b(?:at\s+)(\d{1,2})(?::(\d{2}))?\b""", RegexOption.IGNORE_CASE)
 
-    fun parse(input: String, now: LocalDateTime = LocalDateTime.now()): Parsed? {
+    fun parse(input: String, now: LocalDateTime = LocalDateTime.now(), defaultTitle: String = ""): Parsed? {
         val raw = input.trim()
         if (raw.isEmpty()) return null
         var due: LocalDateTime? = null
@@ -20,6 +20,7 @@ internal object ReminderParser {
         val relativeMatch = relative.find(raw)
         if (relativeMatch != null) {
             val amount = relativeMatch.groupValues[1].toLongOrNull() ?: return null
+            if (amount !in 1..525600) return null
             val unit = relativeMatch.groupValues[2].lowercase(Locale.ROOT)
             due = if (unit.startsWith("h")) now.plusHours(amount) else now.plusMinutes(amount)
             matched = relativeMatch.value
@@ -51,6 +52,7 @@ internal object ReminderParser {
             .replace(Regex("""\b(remind\s+me\s+to|remind\s+me|please)\b""", RegexOption.IGNORE_CASE), " ")
             .replace(Regex("""\s+"""), " ")
             .trim(' ', ',', '.', '-', ':')
+            .ifBlank { defaultTitle }
         val finalDue = due ?: return null
         if (title.isBlank() || !finalDue.isAfter(now.plusSeconds(5))) return null
         val millis = finalDue.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
