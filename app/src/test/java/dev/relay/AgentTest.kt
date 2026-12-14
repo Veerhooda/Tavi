@@ -38,6 +38,13 @@ class AgentTest{
         assertEquals("Launch a portfolio website",plan.getString("title"))
         assertEquals(4,plan.getJSONArray("steps").length())
     }
+    @Test fun agentEmitsActivityProgressEvents(){
+        val events=mutableListOf<String>()
+        val agent=Agent({_,_->"""{"tool":"clarify","text":"Which date should I use?"}"""})
+        val result=agent.run(Request("Schedule the meeting")){events.add(it)}
+        assertEquals(Tool.clarify,result.tool)
+        assertTrue(events.any{it.startsWith("Nanbeige · Step")})
+    }
     @Test fun iterativeCalculation(){
         var turn=0
         val agent=Agent({prompt,_->
