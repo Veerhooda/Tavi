@@ -15,6 +15,7 @@
     <application android:theme="@style/Relay" android:allowBackup="false" android:label="Tavi" android:icon="@drawable/tavi0">
         <activity android:name=".SandboxActivity" android:exported="false"/>
         <activity android:name=".LocalRemindersActivity" android:exported="false"/>
+        <activity android:name=".DailyBriefingActivity" android:exported="false"/>
         <activity android:name=".PrivacyCentreActivity" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
