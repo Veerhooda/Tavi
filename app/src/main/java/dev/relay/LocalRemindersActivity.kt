@@ -26,7 +26,8 @@ class LocalRemindersActivity : Activity() {
         val root = col().apply { insets(); background = sky() }
         setContentView(root)
         val page = col().apply { p(18, 12) }
-        root.addView(ScrollView(this).apply { isFillViewport = true; addView(page) }, LinearLayout.LayoutParams(-1, -1))
+        val scroll = ScrollView(this).apply { isFillViewport = true; addView(page) }
+        root.addView(scroll, LinearLayout.LayoutParams(-1, -1))
         page.row().apply {
             label("Reminders", 25, ink).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", 0)
@@ -34,15 +35,11 @@ class LocalRemindersActivity : Activity() {
             }
             action("Close") { finish() }
         }
-        labelInto(page, "Create one-time reminders that run on this device. Example: “Remind me to review DSA in 20 minutes” or “Submit lab tomorrow at 9 AM”.", 14, taviGray)
+        page.label("Create one-time reminders that run on this device. Example: “Remind me to review DSA in 20 minutes” or “Submit lab tomorrow at 9 AM”.", 14, taviGray)
         page.action("＋  New reminder", true) { editReminder(null) }
         list = page.col().apply { p(0, 10) }
         render()
         requestNotificationPermissionIfNeeded()
-    }
-
-    private fun labelInto(parent: LinearLayout, text: String, size: Int, color: Int) {
-        parent.label(text, size, color)
     }
 
     private fun render() {
@@ -72,6 +69,7 @@ class LocalRemindersActivity : Activity() {
             setTextColor(Color.WHITE); setHintTextColor(0xffaab5c8.toInt())
             hint = "What should Tavi remind you about?"
             textSize = 16f; setSingleLine(true); setPadding(dp(12), dp(12), dp(12), dp(12))
+            importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO
             background = bg(0xff2a3242.toInt(), 12)
             setText(existing?.title.orEmpty())
         }
@@ -79,6 +77,7 @@ class LocalRemindersActivity : Activity() {
             setTextColor(Color.WHITE); setHintTextColor(0xffaab5c8.toInt())
             hint = "When? e.g. tomorrow at 9:30 AM / in 20 minutes"
             textSize = 15f; setSingleLine(true); setPadding(dp(12), dp(12), dp(12), dp(12))
+            importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO
             background = bg(0xff2a3242.toInt(), 12)
         }
         box.label("Reminder", 13, muted)
