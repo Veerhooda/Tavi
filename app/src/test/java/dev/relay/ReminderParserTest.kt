@@ -43,6 +43,15 @@ class ReminderParserTest {
         assertNull(ReminderParser.parse("tomorrow at 9 AM", now))
     }
 
+    @Test fun acceptsSeparateTitleAndTime() {
+        val result = ReminderParser.parse("tomorrow at 9 AM", now, "Finish assignment")!!
+        assertEquals("Finish assignment", result.title)
+    }
+
+    @Test fun rejectsInvalidMinute() {
+        assertNull(ReminderParser.parse("Review notes tomorrow at 9:75 AM", now))
+    }
+
     @Test fun nextDayTimeOnlyIsAccepted() {
         val result = ReminderParser.parse("Call mom at 8 AM", now)!!
         assertTrue(result.dueAtMillis > now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
