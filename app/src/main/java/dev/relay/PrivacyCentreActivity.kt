@@ -63,6 +63,12 @@ class PrivacyCentreActivity : Activity() {
                 label("Export and share actions happen only after you tap them and choose another app.", 14, taviGray)
                 label("AI model files", 16, ink)
                 label("Installed local model files are kept when you delete personal data, so Tavi can continue working offline.", 14, taviGray)
+                action("Open Android app settings") {
+                    openSettings(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                }
+                action("Manage floating orb permission") {
+                    openSettings(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                }
             }
             addView(info, LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(dp(2), dp(5), dp(2), dp(12))
@@ -71,6 +77,15 @@ class PrivacyCentreActivity : Activity() {
             action("Delete all local data") { confirmDeleteAll() }
             label("Deleting local data cannot be undone. Export a copy first if you may need it.", 13, taviGray)
         }
+    }
+
+    private fun openSettings(action: String) {
+        val intent = if (action == android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION) {
+            Intent(action, android.net.Uri.parse("package:$packageName"))
+        } else {
+            Intent(action, android.net.Uri.parse("package:$packageName"))
+        }
+        runCatching { startActivity(intent) }.onFailure { msg("Android settings are unavailable") }
     }
 
     private fun exportData() {
