@@ -2,7 +2,12 @@ package dev.relay
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[35])
 class DeliverableExporterTest {
     @Test fun markdownIncludesHeadingAndContent() {
         assertEquals("# Meeting notes\n\nFollow up tomorrow.\n",
