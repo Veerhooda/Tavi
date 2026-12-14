@@ -418,7 +418,10 @@ class Assistant:Activity(){
                         .setPositiveButton("Close",null).show()
                 }else{
                     AlertDialog.Builder(this).setMessage("Replace the current draft with this saved version?")
-                        .setNegativeButton("Cancel",null).setPositiveButton("Restore"){_,_->result.setText(selected)}.show()
+                        .setNegativeButton("Cancel",null).setPositiveButton("Restore"){_,_->
+                            saveDraftVersion(current)
+                            result.setText(selected)
+                        }.show()
                 }
             }.show()
         }.setNegativeButton("Close",null).show()
