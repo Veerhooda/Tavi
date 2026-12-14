@@ -26,6 +26,7 @@ class Assistant:Activity(){
     private lateinit var editors:LinearLayout
     private lateinit var instruction:EditText
     private var previous=""
+    private var draftVersionId=""
     private val internal get()=callingActivity==ComponentName(this,MainActivity::class.java)
     private var camera:Uri?=null
     private var scanTarget:EditText?=null
@@ -102,7 +103,7 @@ class Assistant:Activity(){
     override fun onStop(){OrbService.active?.visibility=View.VISIBLE;super.onStop()}
     override fun onDestroy(){if(processing)Models.interrupt();activeTask++;recording=false;shot?.delete();super.onDestroy()}
     private fun header(title:String){
-        activeTask++;recording=false;voiceTarget=null;processing=false
+        activeTask++;recording=false;voiceTarget=null;processing=false;draftVersionId=""
         sheet.removeAllViews()
         with(sheet){
             val bar=row()
@@ -386,10 +387,47 @@ class Assistant:Activity(){
         }
         scroll.post{scroll.fullScroll(View.FOCUS_DOWN)}
     }
+    private fun saveDraftVersion(value:String):Boolean{
+        if(value.isBlank())return false
+        val prefs=getSharedPreferences("draft_versions",0)
+        if(draftVersionId.isBlank())draftVersionId=java.util.UUID.randomUUID().toString()
+        val key=draftVersionId
+        val array=runCatching{org.json.JSONArray(prefs.getString(key,"[]"))}.getOrElse{org.json.JSONArray()}
+        if(array.length()>0 && array.optJSONObject(array.length()-1)?.optString("text")==value)return false
+        array.put(org.json.JSONObject().put("text",value).put("savedAt",System.currentTimeMillis()))
+        while(array.length()>20)array.remove(0)
+        prefs.edit().putString(key,array.toString()).apply()
+        return true
+    }
+    private fun showDraftVersions(){
+        val prefs=getSharedPreferences("draft_versions",0)
+        val array=runCatching{org.json.JSONArray(prefs.getString(draftVersionId,"[]"))}.getOrElse{org.json.JSONArray()}
+        if(array.length()==0){msg("No saved versions yet");return}
+        val entries=(0 until array.length()).map{index->
+            val item=array.getJSONObject(index)
+            val date=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date(item.optLong("savedAt")))
+            "Version ${index+1} · $date"
+        }
+        AlertDialog.Builder(this).setTitle("Draft versions").setItems(entries.toTypedArray()){_,index->
+            val selected=array.getJSONObject(index).optString("text")
+            val current=result.text.toString()
+            val actions=arrayOf("Compare with current","Restore this version")
+            AlertDialog.Builder(this).setTitle(entries[index]).setItems(actions){_,action->
+                if(action==0){
+                    AlertDialog.Builder(this).setTitle("Saved version").setMessage(selected+"\n\n— Current draft —\n\n"+current)
+                        .setPositiveButton("Close",null).show()
+                }else{
+                    AlertDialog.Builder(this).setMessage("Replace the current draft with this saved version?")
+                        .setNegativeButton("Cancel",null).setPositiveButton("Restore"){_,_->result.setText(selected)}.show()
+                }
+            }.show()
+        }.setNegativeButton("Close",null).show()
+    }
     private fun review(text:String,against:String?,customer:Boolean=false,tool:Tool=Tool.rewrite,calculated:Boolean=false){
         if(text.isBlank()){msg("No text to review");return}
         compact(true)
         editors.removeAllViews()
+        if(!calculated && tool in listOf(Tool.email,Tool.whatsapp,Tool.rewrite,Tool.answer))saveDraftVersion(text)
         with(editors){
             if(!visit){
                 val title=when(tool){
@@ -423,6 +461,10 @@ class Assistant:Activity(){
                 compact(false)
                 status.text="Check the details before preparing a draft"
                 scroll.post{scroll.fullScroll(View.FOCUS_UP)}
+            }
+            if(!visit && !calculated && tool in listOf(Tool.email,Tool.whatsapp,Tool.rewrite,Tool.answer))row().apply{
+                action("Save version"){if(saveDraftVersion(result.text.toString()))msg("Version saved on this device")else msg("No new changes to save")}
+                action("Version history"){showDraftVersions()}
             }
             if(!visit) action("Refine"){
                 previous=instruction.text.toString()+"\n"+result.text.toString()
