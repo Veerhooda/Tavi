@@ -83,6 +83,7 @@ class Assistant:Activity(){
                 "scan"->photo(source)
                 "image"->pick(source)
                 "routines"->routines()
+                "plans"->plans()
                 "ask"->{
                     val q=intent.getStringExtra("ask").orEmpty()
                     instruction.setText(q)
@@ -265,6 +266,18 @@ class Assistant:Activity(){
                 },{status.text=it.message?.take(160)?:"Generation failed"})
             }
         }
+    }
+    private fun plans(){
+        val prefs=getSharedPreferences("task_plans",0)
+        val entries=prefs.all.keys.filter{it!="active"}.mapNotNull{id->
+            val raw=prefs.getString(id,null) ?: return@mapNotNull null
+            val data=runCatching{org.json.JSONObject(raw)}.getOrNull() ?: return@mapNotNull null
+            Triple(id,data.optString("title","Task plan"),data.optLong("updatedAt",0L))
+        }.sortedByDescending{it.third}
+        if(entries.isEmpty()){status.text="No saved task plans yet";return}
+        AlertDialog.Builder(this).setTitle("Task plans")
+            .setItems(entries.map{it.second}.toTypedArray()){_,index->renderPlan(entries[index].first)}
+            .setNegativeButton("Close",null).show()
     }
     private fun showPlan(raw:String){
         val parsed=runCatching{org.json.JSONObject(raw)}.getOrNull()
