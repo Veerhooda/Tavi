@@ -2,11 +2,9 @@ name: Android build and unit tests
 
 on:
   push:
-    branches:
-      - feat/tavi-next-phase
+    branches: [main, "feat/**", "codex/**"]
   pull_request:
-    branches:
-      - feat/tavi-next-phase
+    branches: [main, feat/tavi-next-phase]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +14,7 @@ jobs:
   android-tests:
     name: Unit tests and debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,10 +34,24 @@ jobs:
         run: |
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
 
-      - name: Run unit tests and assemble debug APK
-        run: |
-          chmod +x ./gradlew
-          ./gradlew testDebugUnitTest assembleDebug --stacktrace
+      - name: Run deterministic tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/*.xml
+          retention-days: 7
+
+      - name: Fetch and verify native sources and image detector
+        run: bash scripts/deps.sh --build-only
+
+      - name: Build app and instrumentation tests
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
 
       - name: Upload debug APK
         if: success()

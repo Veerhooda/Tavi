@@ -38,4 +38,20 @@ class LiveModelTest {
         assertTrue(third.text,third.text.contains("invoice",true))
         assertTrue(third.text,Regex("""(?i)I(?:[’']ll| will)""").containsMatchIn(third.text))
     }
+    @Test fun planAndFollowUp(){
+        val lib=System.getenv("RELAY_JNI")
+        assumeTrue(!lib.isNullOrBlank())
+        System.load(lib)
+        val model=File("../models/nanbeige.gguf").canonicalPath
+        val agent=Agent({p,g->Models.hostTurn(model,p,g).also{println("Call: $it")}})
+        val plan=agent.run(Request("Make a step-by-step task plan to prepare for a maths exam. Give me four steps."))
+        assertEquals(Tool.plan,plan.tool)
+        val data=org.json.JSONObject(plan.text)
+        assertTrue(data.getString("title").isNotBlank())
+        assertTrue(data.getJSONArray("steps").length() in 3..8)
+        val follow=agent.run(Request("Which room is it in? Reply only with the room number.",
+            previous="User: When is rehearsal?\nTavi: Rehearsal is at 5 pm in room 317."))
+        assertEquals(Tool.answer,follow.tool)
+        assertTrue(follow.text,follow.text.contains("317"))
+    }
 }

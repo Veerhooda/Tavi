@@ -29,8 +29,8 @@ class AgentTest{
     @Test fun taskPlanToolReturnsStructuredSteps(){
         val agent=Agent({prompt,grammar->
             assertTrue(prompt.contains("plan —"))
-            assertTrue(grammar.contains("\\\"plan\\\""))
-            """{"tool":"plan","text":"{\\"title\\":\\"Launch a portfolio website\\",\\"steps\\":[\\"Choose sections\\",\\"Build the React layout\\",\\"Add project content\\",\\"Deploy the website\\"]}"}"""
+            assertTrue(grammar.contains("\"plan\""))
+            """{"tool":"plan","text":"{\"title\":\"Launch a portfolio website\",\"steps\":[\"Choose sections\",\"Build the React layout\",\"Add project content\",\"Deploy the website\"]}"}"""
         })
         val result=agent.run(Request("Plan the steps to build my portfolio website"))
         assertEquals(Tool.plan,result.tool)
