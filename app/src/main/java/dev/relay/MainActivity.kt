@@ -152,7 +152,7 @@ class MainActivity:Activity(){
         launch(if(query.isBlank())"voice" else "ask")
     }
     private fun menu(){
-        val items=arrayOf("Insights","Conversation history","Task plans","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks","Privacy centre","Reminders")
+        val items=arrayOf("Insights","Conversation history","Task plans","Connectors","Saved drafts","Visit workflow","Practice conversation","Reset preferences","Sample tasks","Privacy centre","Reminders","Daily briefing")
         val dialog=Dialog(this)
         val body=col().apply{p(20,22);background=bg(Color.WHITE,30)}
         body.label("Tavi",25,ink).apply{typeface=Typeface.DEFAULT_BOLD;asHeading()}
@@ -169,6 +169,7 @@ class MainActivity:Activity(){
             6->launch("chat","haan ₹15,700 final hai, revised copy 18 Dec tak bhej dunga")
             8->startActivity(Intent(this@MainActivity,SandboxActivity::class.java))
             10->startActivity(Intent(this@MainActivity,LocalRemindersActivity::class.java))
+            11->startActivity(Intent(this@MainActivity,DailyBriefingActivity::class.java))
             9->startActivity(Intent(this@MainActivity,PrivacyCentreActivity::class.java))
             else->AlertDialog.Builder(this@MainActivity).setMessage("Remove saved styles and routines?").setPositiveButton("Remove"){_,_->rules.edit().clear().apply()}.setNegativeButton("Cancel",null).show()
                 }}
