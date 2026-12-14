@@ -33,7 +33,6 @@ class Assistant:Activity(){
     private var shot:File?=null
     private var processing=false
     private fun compact(hide:Boolean){
-        if(visit)return
         for(i in 3 until sheet.childCount){
             val child=sheet.getChildAt(i)
             if(child!=editors)child.visibility=if(hide)View.GONE else View.VISIBLE
@@ -54,7 +53,7 @@ class Assistant:Activity(){
         if(!internal)window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val root=FrameLayout(this)
         root.insets()
-        root.background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(if(internal)0xff10121a.toInt() else 0x44001020,0xec080c17.toInt()))
+        root.background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(if(internal)0xff10121a.toInt() else 0x44001020,if(internal)0xff080c17.toInt() else 0xec080c17.toInt()))
         root.setOnClickListener{finish()}
         scroll=ScrollView(this).apply{isFillViewport=false;isClickable=true}
         val stack=col().apply{gravity=Gravity.CENTER_HORIZONTAL;p(10)}
@@ -283,7 +282,7 @@ class Assistant:Activity(){
                     p(12);background=bg(mint);layoutParams=LinearLayout.LayoutParams(-2,-2).apply{gravity=Gravity.END}
                 }
             }
-            if(visit)label(if(customer)"Customer message" else "Review draft",16,mint)
+            if(visit)label(if(customer)"WhatsApp draft" else "Gmail draft",20,mint)
             result=field("Draft",text).apply{
                 maxLines=9
                 if(calculated){
@@ -291,7 +290,17 @@ class Assistant:Activity(){
                     typeface=android.graphics.Typeface.create("sans-serif-medium",0)
                     background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(taviBlue,0xff123a89.toInt())).apply{cornerRadius=dp(19).toFloat()}
                     p(18,22);appear()
+                }else if(tool in listOf(Tool.whatsapp,Tool.email,Tool.rewrite)){
+                    background=bg(android.graphics.Color.WHITE,20)
+                    setTextColor(ink);setHintTextColor(taviGray)
+                    setLineSpacing(0f,1.15f);p(18,18);appear()
                 }
+            }
+            if(visit)action("Edit visit details"){
+                editors.removeAllViews()
+                compact(false)
+                status.text="Check the details before preparing a draft"
+                scroll.post{scroll.fullScroll(View.FOCUS_UP)}
             }
             if(!visit) action("Refine"){
                 previous=instruction.text.toString()+"\n"+result.text.toString()
@@ -365,7 +374,14 @@ class Assistant:Activity(){
                 }
             }
         }
-        scroll.post{scroll.fullScroll(View.FOCUS_DOWN)}
+        // A preview must open with the decision controls visible. Tap the draft to edit.
+        sheet.isFocusableInTouchMode=true
+        sheet.requestFocus()
+        scroll.post{
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(sheet.windowToken,0)
+            scroll.fullScroll(View.FOCUS_DOWN)
+        }
     }
     private fun send(s:String)=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s)
     private fun whatsapp(s:String){
@@ -416,7 +432,7 @@ class Assistant:Activity(){
                         done.setText(extract("DONE:"));pending.setText(extract("PENDING:"));status.text="Verify both fields against the note"
                     }
                 }
-                action("Save order"){rules.edit().putBoolean("pendingFirst",first.isChecked).apply();msg("Office order saved")}
+                action("Save layout"){rules.edit().putBoolean("pendingFirst",first.isChecked).apply();msg("Email layout saved")}
             }
             fun prepare(office:Boolean){
                 val issue=Workflows.visitIssue(source.text.toString(),serial.text.toString())
@@ -431,7 +447,7 @@ class Assistant:Activity(){
                 action("Office email"){prepare(true)}
             }
             editors=col();addView(editors,-1,-2)
-            listOf(source,serial,note,done,pending).forEach{it.afterChange{editors.removeAllViews();status.text="Review updated fields"}}
+            listOf(source,serial,note,done,pending).forEach{it.afterChange{editors.removeAllViews();compact(false);status.text="Review updated fields"}}
             note.afterChange{done.text.clear();pending.text.clear()}
             first.setOnCheckedChangeListener{_,_->editors.removeAllViews()}
         }

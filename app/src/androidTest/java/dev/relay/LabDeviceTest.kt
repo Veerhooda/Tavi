@@ -43,6 +43,47 @@ class LabDeviceTest {
         if(label=="Search local inbox" && android.animation.ValueAnimator.areAnimatorsEnabled())SystemClock.sleep(600)
         snap(name)
     }
+    @Test fun visitPreview(){
+        val home=driver.startActivitySync(Intent(context,MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val monitor=driver.addMonitor(Assistant::class.java.name,null,false)
+        driver.runOnMainSync{
+            assertTrue(tree(home.window.decorView).single{it.contentDescription=="Menu"}.performClick())
+        }
+        driver.waitForIdleSync()
+        SystemClock.sleep(500)
+        val item=generateSequence(0){it+1}.take(40).mapNotNull{
+            SystemClock.sleep(100)
+            driver.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText("Visit workflow")?.firstOrNull{it.isClickable}
+        }.first()
+        assertTrue(item.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+        val visit=driver.waitForMonitorWithTimeout(monitor,5000) as Assistant
+        driver.removeMonitor(monitor)
+        driver.waitForIdleSync()
+        driver.runOnMainSync{
+            val views=tree(visit.window.decorView)
+            val fields=views.filterIsInstance<EditText>()
+            fields.single{it.hint=="Scanned serial"}.setText("AC-2187")
+            fields.single{it.hint=="Completed"}.setText("Filter cleaning")
+            fields.single{it.hint=="Pending"}.setText("Cooling check")
+            assertTrue(views.filterIsInstance<TextView>().first{it.text=="Customer"}.performClick())
+        }
+        SystemClock.sleep(600)
+        snap("customer")
+        driver.runOnMainSync{
+            val views=tree(visit.window.decorView).filterIsInstance<TextView>()
+            val draft=views.filterIsInstance<EditText>().single{it.hint=="Draft"}.text.toString()
+            assertFalse(draft.contains("AC-2187"))
+            assertTrue(draft.contains("Cooling check"))
+            assertTrue(views.any{it.text=="WhatsApp" && it.isShown})
+            assertFalse(views.single{it.hint=="Scanned serial"}.isShown)
+            assertTrue(views.single{it.text=="Edit visit details"}.performClick())
+            assertTrue(views.single{it.hint=="Scanned serial"}.isShown)
+            assertTrue(views.single{it.text=="Office email"}.performClick())
+            val office=tree(visit.window.decorView).filterIsInstance<EditText>().single{it.hint=="Draft"}
+            assertTrue(office.text.toString().contains("AC-2187"))
+        }
+    }
     @Test fun calculatorFromHome(){
         val home=driver.startActivitySync(Intent(context,MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
@@ -53,11 +94,16 @@ class LabDeviceTest {
             input.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEND)
         }
         driver.waitForIdleSync()
+        SystemClock.sleep(500)
         snap("calculator")
         val root=driver.uiAutomation.rootInActiveWindow
         assertTrue(root.findAccessibilityNodeInfosByText("37 × 83 = 3071").isNotEmpty())
-        assertTrue(root.findAccessibilityNodeInfosByText("Keep in chat").first{it.isClickable}
-            .performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+        val keep=root.findAccessibilityNodeInfosByText("Keep in chat").first{it.isClickable}
+        assertTrue(keep.isVisibleToUser)
+        assertFalse(driver.uiAutomation.windows.any{
+            it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD
+        })
+        assertTrue(keep.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
         driver.waitForIdleSync()
         snap("chat")
         assertTrue(driver.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText("37 × 83 = 3071").isNotEmpty())

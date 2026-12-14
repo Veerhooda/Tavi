@@ -10,10 +10,12 @@ models/
 app/src/main/assets/*.tflite
 .kotlin/
 **/node_modules/
-film/Tavi-reference.mp4
-# Device recordings and machine-specific build transcripts
-film/**/raw.mp4
-film/**/*build.txt
-film/**/*.log
-film/**/log.txt
-film/launch/inspection/
+
+# Local production assets and generated packages
+/film/
+*.apk
+*.aab
+*.jks
+*.keystore
+.env
+.env.*
