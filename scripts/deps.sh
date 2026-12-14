@@ -18,7 +18,7 @@ get app/src/main/assets/detect.tflite https://storage.googleapis.com/download.te
 if [ "${1:-}" = --build-only ]; then
     grep -v '  models/' scripts/checksums | shasum -a 256 -c -
 else
-    get models/nanbeige.gguf https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF/resolve/fe50591c889c2beeb957f0bc39a9bec23783846f/Nanbeige4.3-3B-Q4_K_M.gguf
+    get models/qwen3.5-4b.gguf https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf
     get models/whisper-small.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin
     shasum -a 256 -c scripts/checksums
 fi

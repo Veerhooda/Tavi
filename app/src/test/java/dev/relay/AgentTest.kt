@@ -57,7 +57,7 @@ class AgentTest{
         val agent=Agent({_,_->"""{"tool":"clarify","text":"Which date should I use?"}"""})
         val result=agent.run(Request("Schedule the meeting")){events.add(it)}
         assertEquals(Tool.clarify,result.tool)
-        assertTrue(events.any{it.startsWith("Nanbeige · Step")})
+        assertTrue(events.any{it.startsWith("Qwen 3.5 4B · Step")})
     }
     @Test fun iterativeCalculation(){
         var turn=0

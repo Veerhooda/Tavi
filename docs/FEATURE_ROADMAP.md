@@ -10,7 +10,7 @@ Tavi is an **offline-first Android assistant** that turns user-supplied text, ph
 
 | Area | Current implementation |
 |---|---|
-| On-device AI | Local Nanbeige model through llama.cpp; local Whisper transcription |
+| On-device AI | Local Qwen 3.5 4B model through llama.cpp; local Whisper transcription |
 | Inputs | Typed instructions, selected/shared text, photos, camera and voice |
 | Image understanding | On-device OCR and object detection |
 | Drafting | Rewrite, email, WhatsApp message and calendar previews |

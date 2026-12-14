@@ -5,7 +5,7 @@ Use an ARM64 Android 10+ phone or emulator. Build with Android SDK 36, NDK 28.2.
 
 On a fresh checkout, run `bash scripts/deps.sh` before Gradle sync. This downloads pinned native sources, an EfficientDet asset and two model files, then verifies SHA-256 hashes. Network access is needed for this setup and Gradle dependencies. The app manifest removes INTERNET.
 
-With the target running, run `scripts/install.sh` or `scripts/install.sh emulator-5560` if multiple devices are attached. Check the actual serial with adb devices. The script builds the debug APK, installs it and copies ~3.06 GiB of Nanbeige and Whisper models into private files through run-as. They survive normal app updates. After uninstalling or clearing data, rerun the installer. Android Studio Run alone does not install these two files. The debug APK includes OCR and object detection.
+With the target running, run `scripts/install.sh` or `scripts/install.sh emulator-5560` if multiple devices are attached. Check the actual serial with adb devices. The script builds the debug APK, installs it and copies ~3.01 GiB of Qwen 3.5 4B and Whisper models into private files through run-as. They survive normal app updates. After uninstalling or clearing data, rerun the installer. Android Studio Run alone does not install these two files. The debug APK includes OCR and object detection.
 
 For emulation, use an ARM64 system image with enough free storage for the models. Enable microphone input for dictation. Measure interactive speed on physical hardware.
 
@@ -36,7 +36,7 @@ Only transformations with a separate attached source have an exact source compar
 
 ## Dependencies and attribution
 - [llama.cpp v1.1.1](https://github.com/ggml-org/llama.cpp/tree/v1.1.1) and [whisper.cpp v1.9.6](https://github.com/ggml-org/whisper.cpp/tree/v1.9.6). See their MIT notices in [notices](../notices).
-- [Nanbeige4.3-3B Q4_K_M](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF) and [multilingual Whisper Small](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small.bin).
+- [Qwen3.5-4B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) and [multilingual Whisper Small](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small.bin).
 - [ML Kit Text Recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android), [TensorFlow Lite](https://github.com/tensorflow/tensorflow), [EfficientDet Lite0 with embedded label map](https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/object_detection/android/lite-model_efficientdet_lite0_detection_metadata_1.tflite). Exact source URLs and hashes are in scripts/. Review all third-party terms and include required notices before redistribution.
 - Earlier [Beacon](https://github.com/Veerhooda/Qualcomm-Incident-Report) served as an architectural reference. Tavi's app code was written in this workspace.
 

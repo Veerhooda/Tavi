@@ -163,7 +163,7 @@ ${available.joinToString("\n"){it.name+" — "+it.description}}"""
         repeat(5){index->
             guard()
             val allowed=if(index==4)available.filterNot{it in reads} else available
-            progress("Nanbeige · Step ${index+1}")
+            progress("Qwen 3.5 4B · Step ${index+1}")
             val raw=infer(prompt(r,allowed,events),grammar(allowed))
             guard()
             val call=runCatching {

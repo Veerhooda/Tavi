@@ -85,7 +85,7 @@ fun Activity.brief(state:JSONObject, drafts:(()->Unit)?=null, routines:(()->Unit
             action("Saved drafts · "+getSharedPreferences("saved",0).all.size){sheet.dismiss();drafts()}
             action("Routines · "+getSharedPreferences("rules",0).getStringSet("routines",emptySet()).orEmpty().size){sheet.dismiss();routines()}
         }
-        for((model,file) in listOf("Nanbeige 4.3 · 3B" to "nanbeige.gguf","Whisper Small" to "whisper-small.bin"))
+        for((model,file) in listOf("Qwen 3.5 · 4B" to "qwen3.5-4b.gguf","Whisper Small" to "whisper-small.bin"))
             label(model+if(Models.file(context,file).exists())"   ·   Installed" else "   ·   Missing",15,muted)
         for(k in listOf("chat","email"))label(k.replaceFirstChar{it.uppercase()}+" style   ·   "+getSharedPreferences("rules",0).getString(k,"Professional"),15,muted)
     }

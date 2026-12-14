@@ -9,7 +9,7 @@ bash scripts/deps.sh
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am force-stop dev.relay
-for f in nanbeige.gguf whisper-small.bin; do
+for f in qwen3.5-4b.gguf whisper-small.bin; do
     digest=$(awk -v name="models/$f" '$2==name {print $1}' scripts/checksums)
     test -n "$digest"
     if adb shell run-as dev.relay sha256sum "files/$f" 2>/dev/null | grep -q "^$digest "; then

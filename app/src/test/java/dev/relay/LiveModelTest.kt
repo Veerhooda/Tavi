@@ -21,7 +21,7 @@ class LiveModelTest {
         val lib=System.getenv("RELAY_JNI")
         assumeTrue(!lib.isNullOrBlank())
         System.load(lib)
-        val model=File("../models/nanbeige.gguf").canonicalPath
+        val model=File("../models/qwen3.5-4b.gguf").canonicalPath
         val agent=Agent({p,g->Models.hostTurn(model,p,g).also{println("Call: $it")}})
         val result=agent.run(Request("Calculate 37 * 83 using the calculator, then answer with the result."))
         assertTrue(result.trace.contains("calculate"))
@@ -42,7 +42,7 @@ class LiveModelTest {
         val lib=System.getenv("RELAY_JNI")
         assumeTrue(!lib.isNullOrBlank())
         System.load(lib)
-        val model=File("../models/nanbeige.gguf").canonicalPath
+        val model=File("../models/qwen3.5-4b.gguf").canonicalPath
         val agent=Agent({p,g->Models.hostTurn(model,p,g).also{println("Call: $it")}})
         val plan=agent.run(Request("Make a step-by-step task plan to prepare for a maths exam. Give me four steps."))
         assertEquals(Tool.plan,plan.tool)

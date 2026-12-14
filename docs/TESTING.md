@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Push to `main`, `feat/**` or `codex/**`, or a PR targeting `main` or `feat/tavi-next-phase` | [Android build and unit tests](../.github/workflows/android-tests.yml) | GitHub Actions uploads the JVM report and, on success, the ARM64 debug APK. |
 | Before merging a UI change | `bash scripts/test-device.sh emulator-5562` | Android instrumentation results in `build/reports/device-tests.txt`. Replace the serial with one from `adb devices`. |
-| After changing prompts, models or the agent loop | `bash scripts/test-models-mac.sh` | Real Nanbeige and Whisper checks on the Mac CPU. |
+| After changing prompts, models or the agent loop | `bash scripts/test-models-mac.sh` | Real Qwen 3.5 4B and Whisper checks on the Mac CPU. |
 
 ## What runs where
 
