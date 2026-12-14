@@ -49,4 +49,4 @@ bash scripts/install.sh
 
 The installer downloads and verifies the dependencies, builds the debug app and copies about 3.1 GiB of models to the device.
 
-[Agent harness](app/src/main/java/dev/relay/Agent.kt) · [Model checksums](scripts/checksums) · [Setup and tests](docs/BUILD.md) · [Notices](notices)
+[Agent harness](app/src/main/java/dev/relay/Agent.kt) · [Model checksums](scripts/checksums) · [Setup](docs/BUILD.md) · [Testing](docs/TESTING.md) · [Notices](notices)

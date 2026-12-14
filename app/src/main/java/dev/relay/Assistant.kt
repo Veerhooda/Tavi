@@ -221,7 +221,7 @@ class Assistant:Activity(){
         val started=SystemClock.elapsedRealtime()
         val activityEvents=java.util.Collections.synchronizedList(mutableListOf<String>())
         val activityRows=col()
-        editors.label("Agent activity",18,ink)
+        editors.label("Agent activity",18)
         val spinner=ProgressBar(this).apply{isIndeterminate=true}
         editors.addView(spinner,LinearLayout.LayoutParams(-1,dp(4)))
         editors.addView(activityRows,-1,-2)
@@ -304,11 +304,10 @@ class Assistant:Activity(){
             .setNegativeButton("Close",null).show()
     }
     private fun showPlan(raw:String){
-        val parsed=runCatching{org.json.JSONObject(raw)}.getOrNull()
-        val title=parsed?.optString("title")?.takeIf{it.isNotBlank()}?: "Task plan"
-        val array=parsed?.optJSONArray("steps")
-        val steps=if(array==null) emptyList() else List(array.length()){array.optString(it).trim()}.filter{it.isNotBlank()}.take(8)
-        if(steps.size !in 3..8){status.text="Couldn't create a valid task plan. Try a more specific request.";return}
+        val (title,steps)=TaskPlan.parse(raw)?:run{
+            status.text="Couldn't create a valid task plan. Try a more specific request."
+            return
+        }
         val prefs=getSharedPreferences("task_plans",0)
         val id=java.util.UUID.randomUUID().toString()
         val json=org.json.JSONObject().put("title",title).put("steps",org.json.JSONArray(steps))
@@ -328,18 +327,23 @@ class Assistant:Activity(){
         editors.removeAllViews()
         with(editors){
             label("Task plan",21)
-            label(data.optString("title","Task plan"),17,ink)
+            label(data.optString("title","Task plan"),17,mint)
             val progress=label("",13,muted)
             val bar=ProgressBar(context,null,android.R.attr.progressBarStyleHorizontal)
             bar.max=steps.length()
             bar.progress=done.size
             addView(bar,LinearLayout.LayoutParams(-1,dp(7)).apply{topMargin=dp(8);bottomMargin=dp(8)})
-            progress.text="${done.size} of ${steps.length()} steps completed"+if(paused)" · Paused" else " · In progress"
+            progress.text="${done.size} of ${steps.length()} steps completed"+when{
+                done.size==steps.length()->" · Complete"
+                paused->" · Paused"
+                else->" · In progress"
+            }
             for(index in 0 until steps.length()){
                 val check=CheckBox(context).apply{
                     text=steps.optString(index)
                     isChecked=index in done
-                    setTextColor(ink)
+                    setTextColor(android.graphics.Color.WHITE)
+                    isEnabled=!paused
                     setOnCheckedChangeListener{_,checked->
                         val next=done.toMutableSet().apply{if(checked)add(index)else remove(index)}
                         val array=org.json.JSONArray()
@@ -352,19 +356,19 @@ class Assistant:Activity(){
                 addView(check)
             }
             row().apply{
-                action(if(paused)"Resume" else "Pause"){
+                if(done.size<steps.length())action(if(paused)"Resume" else "Pause"){
                     data.put("paused",!paused).put("updatedAt",System.currentTimeMillis())
                     prefs.edit().putString(id,data.toString()).apply()
                     renderPlan(id)
                 }
-                action("Edit plan"){
+                if(!paused)action("Edit plan"){
                     val edit=EditText(this@Assistant).apply{
                         setText((0 until steps.length()).joinToString("\n"){steps.optString(it)})
                         minLines=4
                     }
                     AlertDialog.Builder(this@Assistant).setTitle("Edit steps").setView(edit)
                         .setNegativeButton("Cancel",null).setPositiveButton("Save"){_,_->
-                            val revised=edit.text.lines().map{it.trim()}.filter{it.isNotBlank()}.take(8)
+                            val revised=edit.text.lines().map{it.trim()}.filter{it.isNotBlank()}
                             if(revised.size !in 3..8){msg("A plan needs 3 to 8 steps");return@setPositiveButton}
                             data.put("steps",org.json.JSONArray(revised)).put("completed",org.json.JSONArray())
                                 .put("updatedAt",System.currentTimeMillis())
@@ -375,7 +379,9 @@ class Assistant:Activity(){
                 action("Cancel plan"){
                     AlertDialog.Builder(this@Assistant).setMessage("Delete this task plan?")
                         .setNegativeButton("Keep",null).setPositiveButton("Delete"){_,_->
-                            prefs.edit().remove(id).remove("active").apply()
+                            val edit=prefs.edit().remove(id)
+                            if(prefs.getString("active",null)==id)edit.remove("active")
+                            edit.apply()
                             editors.removeAllViews();compact(false);status.text="Plan cancelled"
                         }.show()
                 }
@@ -430,7 +436,7 @@ class Assistant:Activity(){
         if(text.isBlank()){msg("No text to review");return}
         compact(true)
         editors.removeAllViews()
-        if(!calculated && tool in listOf(Tool.email,Tool.whatsapp,Tool.rewrite,Tool.answer))saveDraftVersion(text)
+        if(!visit && !calculated && tool in listOf(Tool.email,Tool.whatsapp,Tool.rewrite,Tool.answer))saveDraftVersion(text)
         with(editors){
             if(!visit){
                 val title=when(tool){

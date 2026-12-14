@@ -27,8 +27,23 @@ data class Request(
     val previous:String="",
     val preferences:String=""
 )
+internal data class TaskPlan(val title:String,val steps:List<String>){
+    companion object {
+        fun parse(raw:String):TaskPlan?=runCatching{
+            val data=JSONObject(raw)
+            val title=(data.get("title") as String).trim()
+            val items=data.getJSONArray("steps")
+            require(title.isNotBlank() && items.length() in 3..8)
+            val steps=List(items.length()){(items.get(it) as String).trim()}
+            require(steps.none{it.isBlank()})
+            TaskPlan(title,steps)
+        }.getOrNull()
+    }
+}
+
 data class Proposal(val tool:Tool,val text:String,val trace:List<String>,val protectedSource:String?){
     fun error(edited:String):String?=when {
+        tool==Tool.plan && TaskPlan.parse(edited)==null->"Return a JSON title and 3 to 8 non-empty step strings"
         edited.isBlank()->"Draft is empty"
         protectedSource!=null && !Workflows.check(protectedSource,edited)->"Check amounts, dates and identifiers"
         protectedSource!=null && tool==Tool.rewrite && Workflows.lostTerms(protectedSource,edited)->"All key source terms were lost. Keep the original nouns and identify what the action applies to."

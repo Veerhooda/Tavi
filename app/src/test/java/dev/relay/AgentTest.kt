@@ -38,6 +38,20 @@ class AgentTest{
         assertEquals("Launch a portfolio website",plan.getString("title"))
         assertEquals(4,plan.getJSONArray("steps").length())
     }
+    @Test fun rejectInvalidPlansBeforeShowingOrSavingThem(){
+        val valid="""{"title":"Study","steps":["Read","Practise","Revise"]}"""
+        val calls=listOf(
+            """{"title":"Study","steps":["Read","Practise",false]}""",
+            """{"title":"Study","steps":["Read","Practise"," "]}""",
+            """{"title":"Study","steps":["1","2","3","4","5","6","7","8","9"]}""",
+            """{"title":"","steps":["Read","Practise","Revise"]}""",
+            valid
+        ).iterator()
+        val result=Agent({_,_->org.json.JSONObject().put("tool","plan").put("text",calls.next()).toString()})
+            .run(Request("Plan a revision session"))
+        assertEquals(valid,result.text)
+        assertEquals(4,result.trace.count{it=="Rejected plan"})
+    }
     @Test fun agentEmitsActivityProgressEvents(){
         val events=mutableListOf<String>()
         val agent=Agent({_,_->"""{"tool":"clarify","text":"Which date should I use?"}"""})

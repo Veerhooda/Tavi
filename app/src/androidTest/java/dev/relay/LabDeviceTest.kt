@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
+import org.json.JSONObject
 class LabDeviceTest {
     private val driver=InstrumentationRegistry.getInstrumentation()
     private val context=driver.targetContext
@@ -84,6 +85,48 @@ class LabDeviceTest {
             assertTrue(office.text.toString().contains("AC-2187"))
         }
     }
+    private fun node(text:String,clickable:Boolean=false):android.view.accessibility.AccessibilityNodeInfo{
+        repeat(60){
+            val found=driver.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText(text)
+                ?.firstOrNull{it.isVisibleToUser && (!clickable || it.isClickable)}
+            if(found!=null)return found
+            SystemClock.sleep(100)
+        }
+        error("Missing visible control: $text")
+    }
+    private fun clickNode(text:String){
+        assertTrue(node(text,true).performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+        driver.waitForIdleSync()
+        SystemClock.sleep(350)
+    }
+    private fun openMenu(home:android.app.Activity){
+        driver.runOnMainSync{
+            assertTrue(tree(home.window.decorView).single{it.contentDescription=="Menu"}.performClick())
+        }
+    }
+    @Test fun savedPlanLifecycle(){
+        val prefs=context.getSharedPreferences("task_plans",0)
+        val key=java.util.UUID.randomUUID().toString()
+        val title="Study "+key.take(6)
+        val plan=JSONObject().put("title",title).put("updatedAt",System.currentTimeMillis())
+            .put("steps",org.json.JSONArray(listOf("Read notes","Solve examples","Review answers")))
+        prefs.edit().putString(key,plan.toString()).commit()
+        try{
+            val home=driver.startActivitySync(Intent(context,MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            openMenu(home)
+            clickNode("Task plans");clickNode(title)
+            clickNode("Read notes");clickNode("Pause")
+            assertFalse(node("Solve examples").isEnabled)
+            snap("paused")
+            clickNode("Resume");clickNode("Solve examples");clickNode("Review answers")
+            node("3 of 3 steps completed")
+            snap("completed")
+            assertEquals(3,JSONObject(prefs.getString(key,null)!!).getJSONArray("completed").length())
+            clickNode("Cancel plan");clickNode("Delete")
+            assertFalse(prefs.contains(key))
+        }finally{prefs.edit().remove(key).commit()}
+    }
     @Test fun calculatorFromHome(){
         val home=driver.startActivitySync(Intent(context,MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
@@ -103,10 +146,22 @@ class LabDeviceTest {
         assertFalse(driver.uiAutomation.windows.any{
             it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD
         })
-        assertTrue(keep.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+        clickNode("View activity")
+        node("calculate")
+        snap("activity")
+        clickNode("Close")
+        clickNode("Keep in chat")
         driver.waitForIdleSync()
         snap("chat")
         assertTrue(driver.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText("37 × 83 = 3071").isNotEmpty())
+        driver.runOnMainSync{
+            assertTrue(tree(home.window.decorView).single{it.contentDescription=="New conversation"}.performClick())
+        }
+        openMenu(home)
+        clickNode("Conversation history")
+        clickNode("37 × 83")
+        node("37 × 83 = 3071")
+        snap("reopened")
     }
     @Test fun editPrompt(){
         start()
