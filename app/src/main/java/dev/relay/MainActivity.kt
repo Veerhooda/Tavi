@@ -155,7 +155,7 @@ class MainActivity:Activity(){
         val body=col().apply{p(20,22);background=bg(Color.WHITE,30)}
         body.label("Tavi",25,ink).typeface=Typeface.DEFAULT_BOLD
         items.forEachIndexed{i,name->
-            body.label(name,17,if(i==5)gray else ink).apply{
+            body.label(name,17,if(i==6)gray else ink).apply{
                 p(12,15);minWidth=dp(270)
                 setOnClickListener{dialog.dismiss();when(i){
             0->insights()
