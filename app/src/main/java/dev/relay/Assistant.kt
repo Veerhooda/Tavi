@@ -547,6 +547,7 @@ class Assistant:Activity(){
                             msg("Saved in Tavi")
                         }},
                         "Share" to {useDraft{open(Intent.createChooser(send(it),"Share draft"))}},
+                        "Export as file" to {useDraft{exportDeliverable(it)}},
                         "WhatsApp" to {useDraft{whatsapp(it)}},
                         "Gmail" to {useDraft{email(it)}},
                         "Calendar" to {useDraft{calendar(it)}}
@@ -579,6 +580,34 @@ class Assistant:Activity(){
             scroll.fullScroll(View.FOCUS_DOWN)
         }
     }
+
+    private fun exportDeliverable(content: String) {
+        val title = instruction.text.toString().trim()
+            .ifBlank { content.lineSequence().firstOrNull().orEmpty().take(48) }
+            .ifBlank { "Tavi draft" }
+        AlertDialog.Builder(this)
+            .setTitle("Export draft")
+            .setItems(arrayOf("Markdown (.md)", "Plain text (.txt)")) { _, index ->
+                val format = if (index == 0) DeliverableExporter.Format.MARKDOWN
+                    else DeliverableExporter.Format.TEXT
+                runCatching { DeliverableExporter.write(this, title, content, format) }
+                    .onSuccess { uri ->
+                        val mime = format.mimeType
+                        val share = Intent(Intent.ACTION_SEND).apply {
+                            type = mime
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            putExtra(Intent.EXTRA_SUBJECT, title)
+                            clipData = ClipData.newUri(contentResolver, title, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        open(Intent.createChooser(share, "Share exported draft"))
+                    }
+                    .onFailure { msg("Couldn't export file: ${it.message?.take(100) ?: "Unknown error"}") }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun send(s:String)=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s)
     private fun whatsapp(s:String){
         val i=send(s).setPackage("com.whatsapp")
