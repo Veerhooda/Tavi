@@ -1,1 +1,2 @@
-<paths><cache-path name="shot" path="shots/"/></paths>
+<paths><cache-path name="shot" path="shots/"/>    <cache-path name="privacy_export" path="privacy-export/"/>
+</paths>
