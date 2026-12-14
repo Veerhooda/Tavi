@@ -217,14 +217,21 @@ class Assistant:Activity(){
         orb.isEnabled=false
         editors.removeAllViews()
         compact(true)
-        val start=SystemClock.elapsedRealtime()
+        val started=SystemClock.elapsedRealtime()
+        val activityEvents=java.util.Collections.synchronizedList(mutableListOf<String>())
+        val activityRows=col()
+        editors.label("Agent activity",18,ink)
+        val spinner=ProgressBar(this).apply{isIndeterminate=true}
+        editors.addView(spinner,LinearLayout.LayoutParams(-1,dp(4)))
+        editors.addView(activityRows,-1,-2)
         fun restore(){
             processing=false;orb.isEnabled=true
             editors.removeAllViews();compact(false)
         }
-        editors.action("Cancel generation"){
+        editors.action("Cancel task"){
             activeTask++
             Models.interrupt()
+            activityEvents.add("Cancelled by user")
             restore()
             status.text="Cancelled"
         }
@@ -232,17 +239,25 @@ class Assistant:Activity(){
         Models.worker.execute{
             val agent=Agent({prompt,grammar->Models.complete(applicationContext,prompt,grammar)},{id!=activeTask})
             val answer=runCatching{agent.run(request){step->
-                runOnUiThread{if(id==activeTask)status.text=step}
+                activityEvents.add(step)
+                runOnUiThread{
+                    if(id==activeTask){
+                        status.text=step
+                        activityRows.label("• "+step,13,muted)
+                    }
+                }
             }}
             runOnUiThread{
                 if(id!=activeTask||isFinishing||isDestroyed)return@runOnUiThread
+                spinner.visibility=View.GONE
                 restore()
                 answer.fold({proposal->
-                    val elapsed=SystemClock.elapsedRealtime()-start
+                    val elapsed=SystemClock.elapsedRealtime()-started
+                    activityEvents.add("Finished · "+elapsed+" ms")
                     status.text="On device   ·   View activity"
                     status.setOnClickListener{
-                        AlertDialog.Builder(this).setTitle("Activity")
-                            .setMessage(proposal.trace.joinToString(" → ")+" · "+elapsed+" ms")
+                        val details=(activityEvents.toList()+listOf("Agent trace: "+proposal.trace.joinToString(" → "),"Elapsed: "+elapsed+" ms")).joinToString("\n")
+                        AlertDialog.Builder(this).setTitle("Agent activity").setMessage(details)
                             .setPositiveButton("Close",null).show()
                     }
                     if(finishVisit!=null){
@@ -263,7 +278,15 @@ class Assistant:Activity(){
                             review(proposal.text,proposal.protectedSource,tool=proposal.tool,calculated=proposal.trace==listOf("calculate","answer"))
                         }
                     }else status.text="Source changed. Run again."
-                },{status.text=it.message?.take(160)?:"Generation failed"})
+                },{error->
+                    activityEvents.add("Failed · "+(error.message?.take(160)?:"Generation failed"))
+                    status.text=error.message?.take(160)?:"Generation failed"
+                    status.setOnClickListener{
+                        AlertDialog.Builder(this).setTitle("Agent activity")
+                            .setMessage(activityEvents.joinToString("\n"))
+                            .setPositiveButton("Close",null).show()
+                    }
+                })
             }
         }
     }
