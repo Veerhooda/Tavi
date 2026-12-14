@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/tavi-next-phase
+      - feat/permission-privacy-centre
   pull_request:
     branches:
       - feat/tavi-next-phase
