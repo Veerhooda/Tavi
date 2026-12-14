@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/tavi-next-phase
+      - feat/local-reminders
   pull_request:
     branches:
       - feat/tavi-next-phase
