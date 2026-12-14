@@ -26,6 +26,18 @@ class AgentTest{
             "User: Write an email.\\nTavi: The recipient is waiting for the revised draft."))
         assertEquals(Tool.clarify,result.tool)
     }
+    @Test fun taskPlanToolReturnsStructuredSteps(){
+        val agent=Agent({prompt,grammar->
+            assertTrue(prompt.contains("plan —"))
+            assertTrue(grammar.contains("\\\"plan\\\""))
+            """{"tool":"plan","text":"{\\"title\\":\\"Launch a portfolio website\\",\\"steps\\":[\\"Choose sections\\",\\"Build the React layout\\",\\"Add project content\\",\\"Deploy the website\\"]}"}"""
+        })
+        val result=agent.run(Request("Plan the steps to build my portfolio website"))
+        assertEquals(Tool.plan,result.tool)
+        val plan=org.json.JSONObject(result.text)
+        assertEquals("Launch a portfolio website",plan.getString("title"))
+        assertEquals(4,plan.getJSONArray("steps").length())
+    }
     @Test fun iterativeCalculation(){
         var turn=0
         val agent=Agent({prompt,_->
