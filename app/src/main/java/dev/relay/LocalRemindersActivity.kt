@@ -92,13 +92,13 @@ class LocalRemindersActivity : Activity() {
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val parsed = ReminderParser.parse(whenField.text.toString())
-                val reminderTitle = title.text.toString().trim().ifBlank { parsed?.title.orEmpty() }
+                val parsed = ReminderParser.parse(whenField.text.toString(), fallbackTitle = title.text.toString())
+                val reminderTitle = parsed?.title.orEmpty()
                 if (parsed == null || reminderTitle.isBlank()) {
                     msg("Enter a title and a valid future time, such as tomorrow at 9 AM")
                     return@setOnClickListener
                 }
-                val cleanTitle = if (title.text.isNullOrBlank()) parsed.title else reminderTitle
+                val cleanTitle = reminderTitle
                 val saved = if (existing == null) {
                     ReminderStore.create(this, cleanTitle, parsed.dueAtMillis)
                 } else {
