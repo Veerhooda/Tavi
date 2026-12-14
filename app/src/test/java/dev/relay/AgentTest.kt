@@ -5,6 +5,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AgentTest{
+    @Test fun followUpPromptIncludesRecentConversationContext(){
+        val history="User: Draft a message for the meeting.\\nTavi: The meeting is confirmed for 4 PM."
+        val agent=Agent({prompt,_->
+            assertTrue(prompt.contains("Recent conversation history"))
+            assertTrue(prompt.contains("meeting is confirmed for 4 PM"))
+            assertTrue(prompt.contains("most recent relevant assistant answer"))
+            """{"tool":"clarify","text":"Do you want the message shorter?"}"""
+        })
+        val result=agent.run(Request("Make it shorter",previous=history))
+        assertEquals(Tool.clarify,result.tool)
+    }
+    @Test fun sourceRequestsAlsoReceiveConversationContext(){
+        val agent=Agent({prompt,_->
+            assertTrue(prompt.contains("Previous turn:") || prompt.contains("Recent conversation history"))
+            assertTrue(prompt.contains("The recipient is waiting for the revised draft"))
+            """{"tool":"clarify","text":"Should I keep the same tone?"}"""
+        })
+        val result=agent.run(Request("Rewrite it briefly","Please send the revised draft.",Tool.rewrite,
+            "User: Write an email.\\nTavi: The recipient is waiting for the revised draft."))
+        assertEquals(Tool.clarify,result.tool)
+    }
     @Test fun iterativeCalculation(){
         var turn=0
         val agent=Agent({prompt,_->
