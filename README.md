@@ -3,9 +3,9 @@
 </p>
 <h1 align="center">Meet Tavi</h1>
 <p align="center"><strong>Turn a photo, a spoken request or a few rough words into a draft you can use.</strong></p>
-<p align="center"><a href="docs/BUILD.md">Install on Android</a> · <a href="docs/UI.md">See the app</a> · <a href="plan.md">Product plan</a></p>
+<p align="center"><a href="#install-on-android">Install on Android</a> · <a href="docs/UI.md">See the app</a> · <a href="plan.md">Product plan</a></p>
 
-> **Set up the models before using Tavi’s AI features.** The APK does not bundle the model files. See [Model setup](#model-setup) before trying AI drafts or voice dictation.
+> **Set up the models before using Tavi’s AI features.** The APK does not bundle the model files. After installing the APK, use [Model Setup in the app](#install-on-android). No USB debugging or computer is needed.
 
 The meeting time is in a photo. The team is waiting in WhatsApp. You’re still switching between the two to check the room number.
 
@@ -39,23 +39,16 @@ Open **Try sample tasks**. Find Joan’s school supply list and review the $47.8
 
 These examples use fictional records stored on the device. They never charge a card, register a runner or rebook a flight. The screenshots are from the Android emulator.
 
-## Model setup
+## Install on Android
 
-- **Qwen 3.5 4B** is required for AI chat, rewrites, and drafts. **Whisper Small** is required for voice dictation.
-- **Installing the APK directly?** In builds that include the **Model Setup** screen, open it in Tavi and download or import the models you need. Downloading both takes about 3.2 GB and requires an internet connection. Once installed, both run on-device without an internet connection.
-- **Building from this repository?** Use `bash scripts/install.sh` as shown below. It installs the models for you. Installing a bare debug APK or using Android Studio’s **Run** button alone does not copy the model files.
-- On-device OCR does not require either model.
+1. Install the Tavi APK on your Android device and open Tavi.
+2. Open **Model Setup** in the app. Download or import **Qwen 3.5 4B** for AI chat and drafts, and **Whisper Small** for voice dictation.
+3. Once the models are installed, chat, drafts and dictation run on-device, even offline.
 
-## Run Tavi
+Downloading both models requires an internet connection and about 3.2 GB of data. On-device OCR works without either model. **No USB debugging, Android Studio, or computer is required for this setup.**
 
-Use an ARM64 Android 10+ device with USB debugging, Android SDK 36, NDK 28.2.13676358, CMake 3.22.1 and the Android Studio JDK.
+## Build from source (developers)
 
-```sh
-git clone --depth 1 https://github.com/Veerhooda/Tavi.git
-cd Tavi
-bash scripts/install.sh
-```
-
-The installer downloads and verifies the dependencies, builds the debug app and copies about 3.1 GiB of models to the device.
+See the [developer build guide](docs/BUILD.md). This is separate from installing the APK and setting up models in the app.
 
 [Agent harness](app/src/main/java/dev/relay/Agent.kt) · [Model checksums](scripts/checksums) · [Setup](docs/BUILD.md) · [Testing](docs/TESTING.md) · [Notices](notices)
